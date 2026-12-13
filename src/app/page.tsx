@@ -1,0 +1,10 @@
+import { FinanceScreen } from "../features/finance/screen";
+import type { SearchParams } from "../features/finance/repository";
+export const dynamic = "force-dynamic";
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  return <FinanceScreen section="dashboard" params={await searchParams} />;
+}

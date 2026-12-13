@@ -1,0 +1,4 @@
+ALTER TABLE "transactions" ADD COLUMN "fee_amount" numeric(20, 0) DEFAULT '0' NOT NULL;--> statement-breakpoint
+ALTER TABLE "transactions" ADD COLUMN "fee_category_id" uuid;--> statement-breakpoint
+ALTER TABLE "transactions" ADD CONSTRAINT "transactions_fee_category_id_categories_id_fk" FOREIGN KEY ("fee_category_id") REFERENCES "public"."categories"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "transactions" ADD CONSTRAINT "transaction_fee_shape" CHECK (("transactions"."kind" = 'transfer' AND (("transactions"."fee_amount" = 0 AND "transactions"."fee_category_id" IS NULL) OR ("transactions"."fee_amount" > 0 AND "transactions"."fee_category_id" IS NOT NULL))) OR ("transactions"."kind" <> 'transfer' AND "transactions"."fee_amount" = 0 AND "transactions"."fee_category_id" IS NULL));
