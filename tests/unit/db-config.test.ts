@@ -7,6 +7,8 @@ import {
   testDatabaseName,
 } from "../../src/lib/db/config";
 
+import { messages } from "../../src/lib/i18n";
+
 const direct =
   "postgresql://example-user:example-password@ep-example.ap-southeast-1.aws.neon.tech/finance_for_you?sslmode=verify-full";
 const pooled = direct.replace("ep-example.", "ep-example-pooler.");
@@ -71,23 +73,23 @@ describe("konfigurasi koneksi database", () => {
     ).toBe(direct);
     expect(migrationUrl({ DATABASE_URL: direct })).toBe(direct);
     expect(() => migrationUrl({ DATABASE_URL: pooled })).toThrow(
-      "endpoint langsung",
+      messages.migrationsRequireDatabaseUrlUnpooled,
     );
     expect(() =>
       migrationUrl({ DATABASE_URL: pooled, DATABASE_URL_UNPOOLED: pooled }),
-    ).toThrow("endpoint langsung");
+    ).toThrow(messages.migrationsRequireDatabaseUrlUnpooled);
     expect(() =>
       migrationUrl({
         DATABASE_URL: pooled,
         DATABASE_URL_UNPOOLED: direct.replace("/finance_for_you?", "/other?"),
       }),
-    ).toThrow("yang sama");
+    ).toThrow(messages.databaseUrlUnpooledMustPoint);
     expect(() =>
       migrationUrl({
         DATABASE_URL: pooled,
         DATABASE_URL_UNPOOLED: direct.replace("ep-example.", "ep-other."),
       }),
-    ).toThrow("yang sama");
+    ).toThrow(messages.databaseUrlUnpooledMustPoint);
   });
   it("mengizinkan database uji khusus dan menolak alias pooled operasional", () => {
     expect(
@@ -96,14 +98,16 @@ describe("konfigurasi koneksi database", () => {
         pooled,
       ),
     ).toBe("finance_for_you_test_neon");
-    expect(() => testDatabaseName(direct)).toThrow("Pengujian ditolak");
+    expect(() => testDatabaseName(direct)).toThrow(
+      messages.testsRefusedUseAFinance,
+    );
     const test = direct.replace(
       "/finance_for_you?",
       "/finance_for_you_test_neon?",
     );
     expect(() =>
       testDatabaseName(test, test.replace("ep-example.", "ep-example-pooler.")),
-    ).toThrow("Pengujian ditolak");
+    ).toThrow(messages.testsRefusedUseAFinance);
   });
   it("memeriksa identitas database aktual sebelum perubahan pengujian", async () => {
     const client = {
@@ -111,9 +115,9 @@ describe("konfigurasi koneksi database", () => {
     };
     await expect(
       assertTestDatabase(client, "finance_for_you_test_neon"),
-    ).rejects.toThrow("identitas database aktual");
+    ).rejects.toThrow(messages.testsRefusedTheConnectedDatabase);
     await expect(assertTestDatabase(client, "finance_for_you")).rejects.toThrow(
-      "identitas database aktual",
+      messages.testsRefusedTheConnectedDatabase,
     );
     await expect(
       assertTestDatabase(

@@ -1,3 +1,4 @@
+import { messages } from "../../../lib/i18n";
 import { readFinanceExport } from "../../../features/finance/repository";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export async function GET() {
   } catch {
     return Response.json(
       {
-        message: "Ekspor data belum tersedia. Coba kembali beberapa saat lagi.",
+        message: messages.dataExportIsTemporarilyUnavailable,
       },
       { status: 503, headers },
     );

@@ -1,25 +1,25 @@
 # Finance for You
 
-Aplikasi mandiri berbahasa Indonesia untuk mencatat keuangan pribadi dalam Rupiah. Satu instalasi melayani satu pengguna.
+A self-hosted app for tracking personal finances in Indonesian rupiah (IDR). Each installation is designed for one user.
 
-- Dashboard merangkum saldo kantong, arus kas menurut periode, distribusi saldo, dan transaksi terbaru.
-- Kantong mencatat saldo awal dan riwayat untuk tunai, rekening, dompet digital, dan tabungan. Kantong mendukung target, ikon, warna, logo opsional, serta arsip dan pemulihan.
-- Transaksi mencatat pemasukan, pengeluaran, dan transfer dengan biaya opsional. Gunakan filter, pencarian, dan paginasi untuk meninjau riwayat.
-- Kategori dapat ditambahkan, diubah, diarsipkan, dan dipulihkan.
-- Menu Aksi menyediakan ekspor JSON dan reset data dengan konfirmasi `RESET`.
+- The Dashboard shows your wallet balances, cash flow for the selected period, balance breakdown and recent transactions.
+- Wallets record opening balances and history for cash, bank accounts, e-wallets and savings. Set a balance goal, choose an icon and colour, or upload a wallet logo. You can archive and restore wallets.
+- Transactions support income, expenses and transfers with optional fees. Use filters, search and pagination to review your history.
+- Categories can be created, edited, archived and restored.
+- The Actions menu offers JSON export and a financial data reset that requires the confirmation `RESET`.
 
-Nominal disimpan sebagai Rupiah utuh. Aplikasi menolak transaksi yang akan membuat saldo kantong negatif pada titik mana pun dalam riwayat. Nilai transfer pokok tidak dihitung sebagai pendapatan atau pengeluaran. Biaya transfer dihitung sebagai pengeluaran.
+Amounts use whole rupiah. Transactions cannot leave a wallet with a negative balance at any point in its history. Transfer principal is excluded from income and expenses. Transfer fees count as expenses.
 
-## Jalankan secara lokal
+## Run locally
 
-Siapkan Node.js 26, npm, dan database PostgreSQL kosong milik Anda. PostgreSQL lokal dan Neon didukung.
+Install Node.js 26 and npm, and create an empty PostgreSQL database you control. You can use PostgreSQL locally or on Neon.
 
 ```sh
 npm ci
 cp .env.example .env.local
 ```
 
-Isi `DATABASE_URL` untuk koneksi aplikasi dan `DATABASE_URL_UNPOOLED` untuk migrasi. Kedua URL harus menuju database yang sama. Pada Neon, gunakan endpoint pooled untuk aplikasi, endpoint direct untuk migrasi, dan `sslmode=verify-full` pada kedua URL. Untuk PostgreSQL lokal tanpa pooler, gunakan URL direct pada kedua pengaturan. Simpan kredensial hanya di lingkungan lokal atau pengelola rahasia hosting Anda.
+Set `DATABASE_URL` for the app and `DATABASE_URL_UNPOOLED` for migrations. Both URLs must point to the same database. On Neon, use the pooled endpoint for the app, the direct endpoint for migrations, and `sslmode=verify-full` on both URLs. For local PostgreSQL without a pooler, use the direct URL for both settings. Store your credentials in your local environment or your hosting provider's secret manager.
 
 ```sh
 npm run db:migrate
@@ -27,16 +27,22 @@ npm run db:check
 npm run dev
 ```
 
-Buka <http://127.0.0.1:3000>. Gunakan `npm run build` dan `npm start` untuk menjalankan build produksi secara lokal. Aplikasi ini tidak menyertakan login. Batasi akses ke jaringan atau perangkat yang Anda kendalikan karena pengguna yang dapat membuka aplikasi dapat membaca dan mengubah seluruh data.
+Open <http://127.0.0.1:3000>. To run a production build locally, use `npm run build` and `npm start`. The app has no sign-in. Limit access to a network or device you control. Anyone who can open the app can read and change all its data.
 
-## Cara memakai
+## Upgrade an existing installation
 
-1. Buat kantong dengan saldo awal dan waktu pembukaan. Waktu transaksi tidak boleh mendahului waktu pembukaan kantong.
-2. Catat pemasukan, pengeluaran, atau transfer. Masukkan nominal tanpa pemisah ribuan, seperti `15000`.
-3. Pilih periode di Dashboard atau gunakan pencarian dan filter di Transaksi. Pulihkan kantong atau kategori dari daftar arsip.
-4. Pilih **Aksi → Ekspor data** untuk menyimpan seluruh transaksi aktif, kantong, kategori, dan metadata yang didukung. Reset menghapus seluruh transaksi, kantong, dan kategori secara permanen setelah konfirmasi.
+Back up your database before upgrading. Install the new dependencies with `npm ci`, then run `npm run db:migrate` and `npm run db:check` with the same database settings. Restart the app and check the Categories page.
 
-## Pemeriksaan
+The upgrade translates recognised built-in category names without changing their links to existing transactions. If a name such as **Food** is already taken, the built-in category receives a unique English name such as **Food (Default)**. Categories you created and built-in categories whose names differ from the original defaults keep their names. JSON exports use the names saved in the database.
+
+## Use the app
+
+1. Create a wallet with an opening balance and date. Transactions cannot be dated before the opening balance.
+2. Record income, an expense or a transfer. Enter whole amounts with no separators, such as `15000`. The app shows amounts as IDR and uses 24-hour times in your saved time zone.
+3. Choose a period in the Dashboard, or use search and filters in Transactions. Restore wallets or categories from their archived lists.
+4. Choose **Actions → Export data** to save active transactions together with wallets, categories and supported metadata. Reset permanently deletes transactions, wallets and categories after confirmation.
+
+## Checks
 
 ```sh
 npm run lint
@@ -46,8 +52,8 @@ npm run test:unit
 npm run build
 ```
 
-Untuk integrasi, tetapkan `TEST_DATABASE_URL` ke database PostgreSQL kosong dan khusus dengan nama berawalan `finance_for_you_test_`, lalu jalankan `npm run test:integration`. Pengujian mengosongkan tabel di database tersebut. Gunakan database yang terpisah dari data yang Anda gunakan sehari-hari.
+For integration tests, set `TEST_DATABASE_URL` to a dedicated PostgreSQL database with a name beginning with `finance_for_you_test_`. Run `npm run test:integration`. The tests clear tables in that database, so use a test database separate from your day-to-day records.
 
-## Lisensi
+## Licence
 
-Kode proyek tersedia dengan lisensi MIT. Dibuat oleh [franzxml](https://github.com/franzxml). Ikon antarmuka menggunakan [Lucide](https://lucide.dev/license). Dependensi yang dipasang lewat npm mengikuti lisensinya masing-masing. [Lihat lisensi proyek](LICENSE).
+The project code is available under the MIT licence. Created by [franzxml](https://github.com/franzxml). The interface uses [Lucide](https://lucide.dev/license) icons. Dependencies installed through npm retain their respective licences. [Read the project licence](LICENSE).

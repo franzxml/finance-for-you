@@ -1,3 +1,4 @@
+import { messages } from "./i18n";
 import { z } from "zod";
 import { isTimezone } from "./dates";
 import { parseMoney } from "./money";
@@ -11,8 +12,8 @@ import {
 const name = z
   .string()
   .trim()
-  .min(1, "Nama wajib diisi.")
-  .max(80, "Nama maksimal 80 karakter.");
+  .min(1, messages.aNameIsRequired)
+  .max(80, messages.theNameCannotExceed80);
 const amount = (zero = false) =>
   z.string().transform((v, ctx) => {
     try {
@@ -63,30 +64,30 @@ export const transactionInput = z
     note: z
       .string()
       .trim()
-      .max(1000, "Catatan maksimal 1.000 karakter.")
+      .max(1000, messages.theNoteCannotExceed1)
       .default(""),
   })
   .superRefine((t, ctx) => {
     const fail = (path: string, message: string) =>
       ctx.addIssue({ code: "custom", path: [path], message });
     if (t.kind !== "income" && !t.sourceId)
-      fail("sourceId", "Pilih kantong sumber.");
+      fail("sourceId", messages.selectASourceWallet);
     if (t.kind !== "expense" && !t.destinationId)
-      fail("destinationId", "Pilih kantong tujuan.");
+      fail("destinationId", messages.selectADestinationWallet);
     if (t.kind === "transfer" && t.sourceId === t.destinationId)
-      fail("destinationId", "Kantong tujuan harus berbeda.");
+      fail("destinationId", messages.theDestinationWalletMustBe);
     if (t.kind !== "transfer" && !t.categoryId)
-      fail("categoryId", "Pilih kategori.");
+      fail("categoryId", messages.selectACategory);
     if (t.kind !== "transfer" && (t.feeAmount !== "0" || t.feeCategoryId))
-      fail("feeAmount", "Biaya hanya untuk transfer.");
+      fail("feeAmount", messages.feesAreOnlyAvailableFor);
     if (t.kind === "transfer" && (t.feeAmount !== "0") !== !!t.feeCategoryId)
-      fail("feeCategoryId", "Pilih kategori untuk biaya transfer.");
+      fail("feeCategoryId", messages.selectACategoryForThe);
     if ((t.id && !t.version) || (!t.id && t.version))
-      fail("version", "Versi transaksi tidak valid.");
+      fail("version", messages.invalidTransactionVersion);
   });
 export const timezoneInput = z
   .string()
-  .refine(isTimezone, "Zona waktu tidak valid.");
+  .refine(isTimezone, messages.invalidTimeZone);
 export const versionInput = z.object({
   id: z.uuid(),
   version: z.coerce.number().int().positive(),

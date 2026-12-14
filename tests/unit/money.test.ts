@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { language } from "../../src/lib/i18n";
 import { formatMoney, parseMoney, percent } from "../../src/lib/money";
 import { transactionInput } from "../../src/lib/validation";
 
 describe("nominal Rupiah", () => {
   it("mempertahankan presisi di atas batas Number", () => {
     expect(parseMoney("99999999999999999999")).toBe("99999999999999999999");
-    expect(formatMoney("9007199254740993")).toContain("9.007.199.254.740.993");
+    expect(formatMoney("9007199254740993")).toBe(
+      language === "en"
+        ? "IDR\u00a09,007,199,254,740,993"
+        : "Rp\u00a09.007.199.254.740.993",
+    );
     expect(parseMoney("000120")).toBe("120");
   });
   it.each([

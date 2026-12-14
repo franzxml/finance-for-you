@@ -1,3 +1,4 @@
+import { formatMessage, messages } from "../../lib/i18n";
 import "server-only";
 import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -27,9 +28,7 @@ export class FinanceError extends Error {
   }
 }
 function conflict() {
-  throw new FinanceError(
-    "Data sudah berubah. Muat ulang halaman lalu coba kembali.",
-  );
+  throw new FinanceError(messages.thisRecordHasChangedReload);
 }
 async function write<T>(
   db: Database,
@@ -42,10 +41,7 @@ async function write<T>(
       .from(settings)
       .where(eq(settings.id, 1))
       .for("update");
-    if (!config)
-      throw new FinanceError(
-        "Database belum disiapkan. Jalankan npm run db:migrate.",
-      );
+    if (!config) throw new FinanceError(messages.theDatabaseIsNotReady);
     return run(tx, config.timezone);
   });
 }
@@ -57,7 +53,7 @@ function pastDate(value: string, timezone: string, field: string) {
     throw new FinanceError((e as Error).message, field);
   }
   if (date.getTime() > Date.now())
-    throw new FinanceError("Tanggal tidak boleh berada di masa depan.", field);
+    throw new FinanceError(messages.theDateCannotBeIn, field);
   return date;
 }
 async function validateHistory(tx: Tx, ids: string[]) {
@@ -66,7 +62,7 @@ async function validateHistory(tx: Tx, ids: string[]) {
       .select({ openingBalance: wallets.openingBalance, name: wallets.name })
       .from(wallets)
       .where(eq(wallets.id, id));
-    if (!wallet) throw new FinanceError("Kantong tidak ditemukan.");
+    if (!wallet) throw new FinanceError(messages.walletNotFound);
     const result = await tx.execute<{ negative: boolean }>(sql`
       SELECT EXISTS (
         SELECT 1 FROM (
@@ -80,7 +76,9 @@ async function validateHistory(tx: Tx, ids: string[]) {
     `);
     if (result.rows[0]?.negative)
       throw new FinanceError(
-        `Saldo kantong “${wallet.name}” tidak mencukupi pada salah satu titik riwayat. Periksa nominal dan tanggal transaksi.`,
+        formatMessage(messages.insufficientHistoricBalance, {
+          wallet: wallet.name,
+        }),
         "amount",
       );
   }
@@ -111,7 +109,7 @@ async function prepareWalletLogo(logo: File | null | undefined) {
     throw new FinanceError(walletLogoFormatError, "logo");
   }
   if (image.length > walletLogoOutputLimit)
-    throw new FinanceError("Pilih gambar logo yang lebih sederhana.", "logo");
+    throw new FinanceError(messages.chooseASimplerLogoImage, "logo");
   return image.toString("base64");
 }
 
@@ -187,11 +185,7 @@ export async function saveCategory(
           ),
         )
         .limit(1);
-      if (used)
-        throw new FinanceError(
-          "Jenis kategori yang pernah digunakan tidak dapat diubah.",
-          "kind",
-        );
+      if (used) throw new FinanceError(messages.theTypeOfACategory, "kind");
     }
     return tx
       .update(categories)
@@ -248,19 +242,17 @@ export async function saveTransaction(db: Database, raw: unknown) {
       .from(wallets)
       .where(inArray(wallets.id, ids));
     if (selected.length !== ids.length)
-      throw new FinanceError("Kantong tidak ditemukan.");
+      throw new FinanceError(messages.walletNotFound);
     for (const wallet of selected) {
       const retained =
         previous &&
         (wallet.id === previous.sourceId ||
           wallet.id === previous.destinationId);
       if (wallet.archivedAt && !retained)
-        throw new FinanceError(
-          "Pulihkan kantong arsip sebelum mencatat transaksi.",
-        );
+        throw new FinanceError(messages.restoreTheArchivedWalletBefore);
       if (occurredAt < wallet.openedAt)
         throw new FinanceError(
-          `Tanggal transaksi mendahului saldo awal kantong “${wallet.name}”.`,
+          formatMessage(messages.beforeOpeningBalance, { wallet: wallet.name }),
           "occurredAt",
         );
     }
@@ -270,12 +262,9 @@ export async function saveTransaction(db: Database, raw: unknown) {
         .from(categories)
         .where(eq(categories.id, categoryId));
       if (!category || category.kind !== data.kind)
-        throw new FinanceError(
-          "Kategori tidak sesuai jenis transaksi.",
-          "categoryId",
-        );
+        throw new FinanceError(messages.theCategoryDoesNotMatch, "categoryId");
       if (category.archivedAt && previous?.categoryId !== category.id)
-        throw new FinanceError("Pilih kategori yang aktif.", "categoryId");
+        throw new FinanceError(messages.selectAnActiveCategory, "categoryId");
     }
     if (data.feeCategoryId) {
       const [category] = await tx
@@ -283,9 +272,15 @@ export async function saveTransaction(db: Database, raw: unknown) {
         .from(categories)
         .where(eq(categories.id, data.feeCategoryId));
       if (!category || category.kind !== "expense")
-        throw new FinanceError("Pilih kategori pengeluaran.", "feeCategoryId");
+        throw new FinanceError(
+          messages.selectAnExpenseCategory2,
+          "feeCategoryId",
+        );
       if (category.archivedAt && previous?.feeCategoryId !== category.id)
-        throw new FinanceError("Pilih kategori yang aktif.", "feeCategoryId");
+        throw new FinanceError(
+          messages.selectAnActiveCategory,
+          "feeCategoryId",
+        );
     }
     const values = {
       feeAmount: data.feeAmount,

@@ -1,5 +1,7 @@
 "use client";
 
+import { formatMessage, locale, messages } from "../../lib/i18n";
+
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -21,16 +23,16 @@ import type { CategoryView, WalletView } from "./types";
 import { WalletLogoImage, walletLogoUrl } from "./wallet-logo-image";
 
 const filters = [
-  { key: "all", label: "Semua" },
-  { key: "active", label: "Aktif" },
-  { key: "archived", label: "Arsip" },
+  { key: "all", label: messages.all },
+  { key: "active", label: messages.active },
+  { key: "archived", label: messages.archiveNoun },
 ] as const;
 const sortOptions = {
-  newest: "Terbaru",
-  name: "Nama A–Z",
-  balance: "Saldo tertinggi",
+  newest: messages.newest,
+  name: messages.nameAZ,
+  balance: messages.highestBalance,
 };
-const collator = new Intl.Collator("id-ID");
+const collator = new Intl.Collator(locale);
 
 type WalletContext = {
   wallets: WalletView[];
@@ -74,24 +76,35 @@ export function WalletPage({
 
   return (
     <>
-      <PageHeading title="Kantong">
+      <PageHeading title={messages.wallets}>
         <WalletButton timezone={timezone} />
       </PageHeading>
       <section className="balance-hero" aria-labelledby="wallet-balance-title">
         <div>
           <h2 id="wallet-balance-title">
-            <Wallet size={19} aria-hidden="true" /> Saldo seluruh kantong
+            <Wallet size={19} aria-hidden="true" />{" "}
+            {messages.totalWalletBalance}
           </h2>
           <strong className="balance-value">{formatMoney(totalBalance)}</strong>
         </div>
         <p>
-          {activeCount} aktif · {wallets.length - activeCount} arsip
-          {monthGrowth > 0 && ` · ${monthGrowth} dibuat bulan ini`}
+          {formatMessage(messages.walletStatusSummary, {
+            active: activeCount,
+            archived: wallets.length - activeCount,
+          })}
+          {monthGrowth > 0 &&
+            formatMessage(messages.walletsCreatedThisMonth, {
+              count: monthGrowth,
+            })}
         </p>
       </section>
       {wallets.length > 0 && (
         <div className="wallet-toolbar">
-          <div className="segmented" role="group" aria-label="Status kantong">
+          <div
+            className="segmented"
+            role="group"
+            aria-label={messages.walletStatus}
+          >
             {filters.map(({ key, label }) => (
               <button
                 type="button"
@@ -105,7 +118,8 @@ export function WalletPage({
           </div>
           <div className="wallet-sort">
             <label htmlFor={sortId}>
-              Urutkan<span className="sr-only"> kantong</span>
+              {messages.sort}
+              <span className="sr-only"> {messages.wallets.toLowerCase()}</span>
             </label>
             <select
               id={sortId}
@@ -138,10 +152,10 @@ export function WalletPage({
       ) : (
         <p className="panel empty-state" role="status">
           {filter === "archived"
-            ? "Belum ada kantong arsip."
+            ? messages.thereAreNoArchivedWallets
             : filter === "active"
-              ? "Belum ada kantong aktif. Buka Arsip untuk memulihkan kantong."
-              : "Buat kantong pertama untuk mulai mencatat transaksi."}
+              ? messages.thereAreNoActiveWallets
+              : messages.createYourFirstWalletTo}
         </p>
       )}
     </>
@@ -182,11 +196,13 @@ function WalletCard({
           <h2>{wallet.name}</h2>
           <p>
             {walletLabels[wallet.kind]}
-            {wallet.archivedAt && <span className="archive-label">Arsip</span>}
+            {wallet.archivedAt && (
+              <span className="archive-label">{messages.archiveNoun}</span>
+            )}
           </p>
         </div>
         <ActionMenu
-          label={`Aksi kantong ${wallet.name}`}
+          label={formatMessage(messages.walletActions, { wallet: wallet.name })}
           buttonClass="icon-button"
           trigger={<Ellipsis size={20} aria-hidden="true" />}
           triggerRef={trigger}
@@ -197,7 +213,7 @@ function WalletCard({
             returnFocus={trigger}
             trigger={
               <button type="button" className="action-menu-item">
-                <Pencil size={17} aria-hidden="true" /> Ubah kantong
+                <Pencil size={17} aria-hidden="true" /> {messages.editWallet}
               </button>
             }
           />
@@ -225,11 +241,12 @@ function WalletCard({
               <button type="button" className="action-menu-item">
                 {wallet.archivedAt ? (
                   <>
-                    <RotateCcw size={17} aria-hidden="true" /> Pulihkan
+                    <RotateCcw size={17} aria-hidden="true" />{" "}
+                    {messages.restore}
                   </>
                 ) : (
                   <>
-                    <Archive size={17} aria-hidden="true" /> Arsipkan
+                    <Archive size={17} aria-hidden="true" /> {messages.archive}
                   </>
                 )}
               </button>
@@ -241,11 +258,15 @@ function WalletCard({
       {progress !== null && wallet.targetBalance && (
         <div className="wallet-progress">
           <div>
-            <span>Target {formatMoney(wallet.targetBalance)}</span>
+            <span>
+              {messages.goal} {formatMoney(wallet.targetBalance)}
+            </span>
             <strong>{progress}%</strong>
           </div>
           <progress
-            aria-label={`Progres target ${wallet.name}`}
+            aria-label={formatMessage(messages.walletGoalProgress, {
+              wallet: wallet.name,
+            })}
             max={100}
             value={progress}
           />
@@ -255,9 +276,11 @@ function WalletCard({
       <Link
         className="text-link wallet-history"
         href={`/transaksi?wallet=${wallet.id}`}
-        aria-label={`Lihat riwayat ${wallet.name}`}
+        aria-label={formatMessage(messages.namedWalletHistory, {
+          wallet: wallet.name,
+        })}
       >
-        Lihat riwayat <ArrowRight size={16} aria-hidden="true" />
+        {messages.viewHistory} <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </article>
   );

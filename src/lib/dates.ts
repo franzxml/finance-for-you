@@ -1,16 +1,17 @@
+import { locale, messages } from "./i18n";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
 export type Period = "day" | "week" | "month" | "year" | "custom";
 export const periodLabels: Record<Period, string> = {
-  day: "Harian",
-  week: "Mingguan",
-  month: "Bulanan",
-  year: "Tahunan",
-  custom: "Rentang tanggal",
+  day: messages.daily,
+  week: messages.weekly,
+  month: messages.monthly,
+  year: messages.yearly,
+  custom: messages.dateRange,
 };
 export function isTimezone(zone: string) {
   try {
-    new Intl.DateTimeFormat("id-ID", { timeZone: zone }).format();
+    new Intl.DateTimeFormat(locale, { timeZone: zone }).format();
     return true;
   } catch {
     return false;
@@ -21,20 +22,21 @@ export function localInput(date: Date | string, timezone: string) {
 }
 export function localToDate(value: string, timezone: string) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))
-    throw new Error("Tanggal dan waktu tidak valid.");
+    throw new Error(messages.invalidDateAndTime);
   const date = fromZonedTime(value, timezone);
   if (!Number.isFinite(date.getTime()) || localInput(date, timezone) !== value)
-    throw new Error("Tanggal atau waktu tidak tersedia di zona waktu ini.");
+    throw new Error(messages.thisDateOrTimeIs);
   return date;
 }
 export function displayDate(date: Date | string, timezone: string) {
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: timezone,
     day: "numeric",
     month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
   }).format(new Date(date));
 }
 export function periodRange(
@@ -55,7 +57,7 @@ export function periodRange(
     );
   };
   if (anchor !== undefined && !validDay(anchor))
-    throw new Error("Tanggal acuan tidak valid.");
+    throw new Error(messages.invalidReferenceDate);
   let a = new Date((validDay(anchor) ? anchor : today) + "T00:00:00Z");
   const addDays = (date: Date, n: number) => {
     const copy = new Date(date);
@@ -65,12 +67,12 @@ export function periodRange(
   let b: Date;
   if (period === "custom") {
     if (!validDay(start) || !validDay(end) || start! > end!)
-      throw new Error("Rentang tanggal tidak valid.");
+      throw new Error(messages.invalidDateRange);
     a = new Date(start + "T00:00:00Z");
     b = addDays(new Date(end + "T00:00:00Z"), 1);
     const limit = new Date(a);
     limit.setUTCFullYear(limit.getUTCFullYear() + 10);
-    if (b > limit) throw new Error("Rentang tanggal maksimal 10 tahun.");
+    if (b > limit) throw new Error(messages.theDateRangeCannotExceed);
   } else if (period === "week") {
     a = addDays(a, -(a.getUTCDay() + 6) % 7);
     b = addDays(a, 7);

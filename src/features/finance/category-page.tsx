@@ -1,3 +1,4 @@
+import { formatMessage, messages } from "../../lib/i18n";
 import { ChevronDown, RotateCcw } from "lucide-react";
 import { PageHeading } from "../../components/page-heading";
 import { AppearanceIcon, categoryAppearance } from "./appearance-ui";
@@ -10,7 +11,7 @@ const kinds = ["expense", "income"] as const;
 export function CategoryPage({ categories }: { categories: CategoryView[] }) {
   return (
     <>
-      <PageHeading title="Kategori" />
+      <PageHeading title={messages.categories} />
       <div className="category-grid">
         {kinds.map((kind) => {
           const entries = categories.filter(
@@ -29,7 +30,11 @@ export function CategoryPage({ categories }: { categories: CategoryView[] }) {
                   <h2 id={`category-${kind}`} tabIndex={-1}>
                     {kindLabels[kind]}
                   </h2>
-                  <p>{active.length} kategori aktif</p>
+                  <p>
+                    {formatMessage(messages.activeCategoryCount, {
+                      count: active.length,
+                    })}
+                  </p>
                 </div>
                 <CategoryButton initialKind={kind} />
               </header>
@@ -41,13 +46,20 @@ export function CategoryPage({ categories }: { categories: CategoryView[] }) {
                 </ul>
               ) : (
                 <p className="category-empty">
-                  Belum ada kategori {kindLabels[kind].toLowerCase()} aktif.
+                  {formatMessage(messages.noActiveCategories, {
+                    type: (kind === "expense"
+                      ? messages.expenseType
+                      : messages.income
+                    ).toLowerCase(),
+                  })}
                 </p>
               )}
               {archived.length > 0 && (
                 <details className="category-archive">
                   <summary>
-                    Arsip ({archived.length}){" "}
+                    {formatMessage(messages.archiveCount, {
+                      count: archived.length,
+                    })}{" "}
                     <ChevronDown
                       className="disclosure-chevron"
                       size={17}
@@ -78,7 +90,7 @@ function CategoryRow({ category }: { category: CategoryView }) {
       </span>
       <div className="category-name">
         <strong>{category.name}</strong>
-        <small>{category.builtin ? "Bawaan" : "Pribadi"}</small>
+        <small>{category.builtin ? messages.builtIn : messages.custom}</small>
       </div>
       <div className="item-actions">
         <CategoryButton category={category} />
@@ -91,9 +103,11 @@ function CategoryRow({ category }: { category: CategoryView }) {
               <button
                 type="button"
                 className="button secondary"
-                aria-label={`Pulihkan ${category.name}`}
+                aria-label={formatMessage(messages.restoreNamedItem, {
+                  name: category.name,
+                })}
               >
-                <RotateCcw size={17} aria-hidden="true" /> Pulihkan
+                <RotateCcw size={17} aria-hidden="true" /> {messages.restore}
               </button>
             ) : undefined
           }

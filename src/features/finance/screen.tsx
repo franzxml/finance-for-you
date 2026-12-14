@@ -1,3 +1,4 @@
+import { formatMessage, messages } from "../../lib/i18n";
 import Link from "next/link";
 import {
   ArrowDownLeft,
@@ -27,9 +28,9 @@ export type Section = "dashboard" | "kantong" | "transaksi" | "kategori";
 
 const sectionTitles: Record<Section, string> = {
   dashboard: "Dashboard",
-  kantong: "Kantong",
-  transaksi: "Transaksi",
-  kategori: "Kategori",
+  kantong: messages.wallets,
+  transaksi: messages.transactions,
+  kategori: messages.categories,
 };
 
 export async function FinanceScreen({
@@ -53,22 +54,22 @@ export async function FinanceScreen({
           <CircleAlert size={25} aria-hidden="true" />
           <h2>
             {filterProblem
-              ? "Filter perlu diperbaiki"
-              : "Data keuangan belum dapat dimuat"}
+              ? messages.checkTheFilters
+              : messages.couldNotLoadFinancialData}
           </h2>
           <p>
             {filterProblem
-              ? message.startsWith("Filter tidak valid")
-                ? "Pilihan filter pada tautan ini tidak valid."
+              ? message.startsWith(messages.invalidFilters)
+                ? messages.theFiltersInThisLink
                 : message
-              : "Muat ulang halaman untuk mencoba mengambil data lagi."}
+              : messages.reloadThePageToTry}
           </p>
           {filterProblem ? (
             <Link
               className="button secondary"
               href={section === "dashboard" ? "/" : "/" + section}
             >
-              Bersihkan filter
+              {messages.clearFilters}
             </Link>
           ) : (
             <RetryButton />
@@ -116,7 +117,7 @@ export async function FinanceScreen({
     />
   ) : wallets.length ? (
     <Link className="button primary" href="/kantong">
-      Pulihkan kantong <ArrowRight size={18} aria-hidden="true" />
+      {messages.restoreAWallet} <ArrowRight size={18} aria-hidden="true" />
     </Link>
   ) : (
     <WalletButton timezone={timezone} />
@@ -157,32 +158,34 @@ export async function FinanceScreen({
         <section className="balance-hero" aria-labelledby="balance-title">
           <div>
             <h2 id="balance-title">
-              <Wallet size={19} aria-hidden="true" /> Saldo saat ini
+              <Wallet size={19} aria-hidden="true" /> {messages.currentBalance}
             </h2>
             <strong className="balance-value">
               {formatMoney(data.totalBalance)}
             </strong>
             <p>
-              {wallets.length} kantong
+              {formatMessage(messages.walletCount, { count: wallets.length })}
               {wallets.length > activeWallets.length &&
-                ` · ${wallets.length - activeWallets.length} arsip`}
+                formatMessage(messages.archivedWalletsSummary, {
+                  count: wallets.length - activeWallets.length,
+                })}
             </p>
           </div>
           <Link href="/kantong" className="balance-link">
-            Lihat kantong <ArrowRight size={17} aria-hidden="true" />
+            {messages.viewWallets} <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </section>
         <section className="panel activity-panel">
           <div className="panel-heading">
             <h2 id="recent-title" tabIndex={-1}>
-              Transaksi terbaru
+              {messages.recentTransactions}
             </h2>
             <Link
               className="text-link"
               href={"/transaksi?" + history}
-              aria-label="Lihat semua transaksi"
+              aria-label={messages.viewAllTransactions}
             >
-              Lihat semua <ArrowRight size={17} aria-hidden="true" />
+              {messages.viewAll} <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
           <div className="activity-filters">
@@ -204,13 +207,13 @@ export async function FinanceScreen({
           <section className="panel chart-panel">
             <div className="panel-heading">
               <div>
-                <h2>Sebaran saldo</h2>
-                <p>Posisi saat ini</p>
+                <h2>{messages.balanceBreakdown2}</h2>
+                <p>{messages.currentBalances}</p>
               </div>
               <Layers3 className="section-icon" size={22} aria-hidden="true" />
             </div>
             {data.totalBalance === "0" ? (
-              <p className="chart-empty">Belum ada saldo untuk ditampilkan.</p>
+              <p className="chart-empty">{messages.thereAreNoBalancesTo}</p>
             ) : (
               <DistributionChart wallets={wallets} total={data.totalBalance} />
             )}
@@ -232,10 +235,11 @@ export async function FinanceScreen({
             <h2>{activeWallet.name}</h2>
             <p>
               {walletLabels[activeWallet.kind]}
-              {activeWallet.archivedAt ? " · Diarsipkan" : ""}
+              {activeWallet.archivedAt ? messages.archivedSuffix : ""}
             </p>
             <p>
-              Saldo awal {formatMoney(activeWallet.openingBalance)} ·{" "}
+              {messages.openingBalance}{" "}
+              {formatMoney(activeWallet.openingBalance)} ·{" "}
               {displayDate(activeWallet.openedAt, timezone)}
             </p>
           </div>
@@ -248,15 +252,15 @@ export async function FinanceScreen({
         </div>
         <div className="ledger-results">
           <h2 id="ledger-title" tabIndex={-1}>
-            {data.count} transaksi
+            {formatMessage(messages.transactionCount, { count: data.count })}
           </h2>
           <dl className="ledger-totals">
             <div>
-              <dt>Pemasukan</dt>
+              <dt>{messages.income}</dt>
               <dd className="income">{formatMoney(data.income)}</dd>
             </div>
             <div>
-              <dt>Pengeluaran</dt>
+              <dt>{messages.expenses}</dt>
               <dd className="expense">{formatMoney(data.expense)}</dd>
             </div>
           </dl>
@@ -275,19 +279,19 @@ export async function FinanceScreen({
 function CashFlow({ data }: { data: Snapshot }) {
   const metrics = [
     {
-      label: "Pemasukan",
+      label: messages.income,
       value: data.income,
       kind: "income",
       icon: ArrowDownLeft,
     },
     {
-      label: "Pengeluaran",
+      label: messages.expenses,
       value: data.expense,
       kind: "expense",
       icon: ArrowUpRight,
     },
     {
-      label: "Arus kas bersih",
+      label: messages.netCashFlow,
       value: data.net,
       kind: "neutral",
       icon: TrendingUp,
@@ -297,8 +301,8 @@ function CashFlow({ data }: { data: Snapshot }) {
     <section className="panel chart-panel">
       <div className="panel-heading">
         <div>
-          <h2>Arus kas</h2>
-          <p>Periode yang dipilih</p>
+          <h2>{messages.cashFlow}</h2>
+          <p>{messages.selectedPeriod}</p>
         </div>
       </div>
       <dl className="cash-metrics">
@@ -315,21 +319,21 @@ function CashFlow({ data }: { data: Snapshot }) {
         <>
           <div className="chart-key" aria-hidden="true">
             <span>
-              <i /> Pemasukan
+              <i /> {messages.income}
             </span>
             <span>
-              <i /> Pengeluaran
+              <i /> {messages.expenses}
             </span>
           </div>
           <FlowChart points={data.trend} />
           <details className="chart-data">
-            <summary>Lihat data arus kas</summary>
+            <summary>{messages.viewCashFlowData}</summary>
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Waktu</th>
-                  <th scope="col">Pemasukan</th>
-                  <th scope="col">Pengeluaran</th>
+                  <th scope="col">{messages.time}</th>
+                  <th scope="col">{messages.income}</th>
+                  <th scope="col">{messages.expenses}</th>
                 </tr>
               </thead>
               <tbody>
@@ -345,7 +349,7 @@ function CashFlow({ data }: { data: Snapshot }) {
           </details>
         </>
       ) : (
-        <p className="chart-empty">Belum ada arus kas pada periode ini.</p>
+        <p className="chart-empty">{messages.thereIsNoCashFlow}</p>
       )}
     </section>
   );

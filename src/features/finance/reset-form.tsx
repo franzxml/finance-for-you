@@ -1,5 +1,7 @@
 "use client";
 
+import { messages } from "../../lib/i18n";
+
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { resetAction } from "./actions";
@@ -31,8 +33,7 @@ export function ResetForm() {
           } catch {
             setResult({
               ok: false,
-              message:
-                "Koneksi terputus. Periksa Dashboard sebelum mencoba kembali.",
+              message: messages.connectionLostCheckTheDashboard,
             });
           } finally {
             working.current = false;
@@ -41,7 +42,7 @@ export function ResetForm() {
       }}
     >
       <label className="field">
-        <span>Ketik RESET untuk mengonfirmasi</span>
+        <span>{messages.typeResetToConfirm}</span>
         <input
           value={confirmation}
           disabled={pending}
@@ -60,7 +61,7 @@ export function ResetForm() {
         type="submit"
         disabled={pending || confirmation !== "RESET"}
       >
-        {pending ? "Mereset…" : "Hapus seluruh data"}
+        {pending ? messages.resetting : messages.deleteAllData}
       </button>
     </form>
   );

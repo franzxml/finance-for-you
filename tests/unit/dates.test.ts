@@ -1,16 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
+  displayDate,
   isTimezone,
   localInput,
   localToDate,
   periodRange,
 } from "../../src/lib/dates";
+import { language, messages } from "../../src/lib/i18n";
 
 describe("waktu dan periode", () => {
   it("mengubah Jakarta ke UTC dan kembali tanpa pergeseran", () => {
     const date = localToDate("2026-11-15T00:15", "Asia/Jakarta");
     expect(date.toISOString()).toBe("2026-11-14T17:15:00.000Z");
     expect(localInput(date, "Asia/Jakarta")).toBe("2026-11-15T00:15");
+  });
+  it("formats the local date and time for the selected edition", () => {
+    expect(displayDate("2026-12-13T07:30:00Z", "Asia/Jakarta")).toBe(
+      language === "en" ? "13 Dec 2026, 14:30" : "13 Des 2026, 14.30",
+    );
   });
   it("membentuk minggu mulai Senin, terlepas dari zona server", () => {
     const range = periodRange(
@@ -50,7 +57,7 @@ describe("waktu dan periode", () => {
     expect(isTimezone("Mars/Base")).toBe(false);
     expect(() =>
       periodRange("month", "2026-02-30", undefined, undefined, "UTC"),
-    ).toThrow("Tanggal acuan");
+    ).toThrow(messages.invalidReferenceDate);
     expect(() =>
       periodRange("custom", undefined, "2026-02-30", "2026-03-01", "UTC"),
     ).toThrow();

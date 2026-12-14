@@ -1,5 +1,7 @@
 "use client";
 
+import { messages } from "../lib/i18n";
+
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useRef, type ReactNode, type RefObject } from "react";
@@ -79,7 +81,7 @@ export function Modal({
             </div>
             <Dialog.Close
               className="icon-button"
-              aria-label="Tutup dialog"
+              aria-label={messages.closeDialog}
               disabled={pending}
             >
               <X size={20} aria-hidden="true" />

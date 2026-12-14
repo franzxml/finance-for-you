@@ -1,5 +1,7 @@
 "use client";
 
+import { messages } from "../lib/i18n";
+
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
@@ -13,7 +15,7 @@ export function RetryButton() {
       disabled={pending}
       onClick={() => start(() => router.refresh())}
     >
-      {pending ? "Memuat ulang…" : "Coba lagi"}
+      {pending ? messages.reloading : messages.tryAgain}
     </button>
   );
 }

@@ -1,5 +1,7 @@
 "use server";
 
+import { messages } from "../../lib/i18n";
+
 import { ZodError, z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getDb } from "../../lib/db/client";
@@ -17,12 +19,12 @@ async function perform(
   try {
     await run(getDb());
     revalidatePath("/", "layout");
-    return { ok: true, message: "Perubahan berhasil disimpan." };
+    return { ok: true, message: messages.changesSaved };
   } catch (error) {
     if (error instanceof ZodError)
       return {
         ok: false,
-        message: "Periksa kembali isian Anda.",
+        message: messages.checkTheInformationYouEntered,
         fields: Object.fromEntries(
           error.issues.map((issue) => [
             String(issue.path[0] ?? "form"),
@@ -40,18 +42,17 @@ async function perform(
     if (code === "23505")
       return {
         ok: false,
-        message: "Nama sudah digunakan. Pilih nama lain.",
-        fields: { name: "Nama sudah digunakan." },
+        message: messages.thatNameIsAlreadyIn,
+        fields: { name: messages.thatNameIsAlreadyIn2 },
       };
     if (code === "55P03" || code === "40001")
       return {
         ok: false,
-        message: "Ada perubahan lain yang sedang diproses. Coba kembali.",
+        message: messages.anotherChangeIsBeingProcessed,
       };
     return {
       ok: false,
-      message:
-        "Penyimpanan belum dapat dikonfirmasi. Periksa data sebelum mencoba kembali.",
+      message: messages.weCouldNotConfirmThe,
     };
   }
 }
@@ -93,6 +94,6 @@ export async function transactionDeleteAction(data: unknown) {
 export async function resetAction(data: unknown) {
   const result = await perform((db) => finance.resetFinance(db, data));
   return result.ok
-    ? { ...result, message: "Seluruh data keuangan berhasil direset." }
+    ? { ...result, message: messages.allFinancialDataHasBeen }
     : result;
 }

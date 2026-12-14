@@ -1,5 +1,7 @@
 "use client";
 
+import { formatMessage, messages } from "../../lib/i18n";
+
 import {
   useEffect,
   useId,
@@ -82,7 +84,7 @@ function useFinanceDialog(successMessage: string, focusId?: string) {
       } catch {
         setResult({
           ok: false,
-          message: "Koneksi terputus. Periksa riwayat sebelum mencoba kembali.",
+          message: messages.connectionLostCheckYourHistory,
         });
       } finally {
         working.current = false;
@@ -135,7 +137,7 @@ function FormResult({
   return value && !value.ok ? (
     <p className="form-error" ref={message} tabIndex={-1}>
       {Object.values(value.fields ?? {}).includes(value.message)
-        ? "Periksa kembali isian Anda."
+        ? messages.checkTheInformationYouEntered
         : value.message}
     </p>
   ) : null;
@@ -161,7 +163,7 @@ function FormFooter({
         disabled={pending}
         onClick={cancel}
       >
-        Batal
+        {messages.cancel}
       </button>
       <button
         className={danger ? "button danger" : "button primary"}
@@ -171,7 +173,7 @@ function FormFooter({
         {pending && (
           <LoaderCircle size={17} className="spin" aria-hidden="true" />
         )}
-        {pending ? "Menyimpan…" : label}
+        {pending ? messages.saving : label}
       </button>
     </div>
   );
@@ -194,18 +196,18 @@ export function WalletButton({
   wallet?: WalletView;
 }) {
   const { modal, form } = useFinanceDialog(
-    wallet ? "Perubahan kantong disimpan." : "Kantong berhasil dibuat.",
+    wallet ? messages.walletChangesSaved : messages.walletCreated,
     wallet ? undefined : "page-title",
   );
   return (
     <Modal
       {...modal}
-      title={wallet ? "Ubah kantong" : "Tambah kantong"}
+      title={wallet ? messages.editWallet : messages.addWallet}
       returnFocus={returnFocus}
       trigger={
         trigger ?? (
           <button className="button primary" type="button">
-            <Plus size={18} aria-hidden="true" /> Tambah kantong
+            <Plus size={18} aria-hidden="true" /> {messages.addWallet}
           </button>
         )
       }
@@ -273,17 +275,17 @@ function WalletForm({
       <FormResult value={result} pending={pending} />
       <fieldset disabled={pending} className="form-fields">
         <div className="form-grid">
-          <Field label="Nama kantong" error={fields?.name}>
+          <Field label={messages.walletName} error={fields?.name}>
             <input
               name="name"
               required
               maxLength={80}
               defaultValue={wallet?.name}
-              placeholder="Contoh Dana Darurat"
+              placeholder={messages.eGEmergencyFund}
               autoComplete="off"
             />
           </Field>
-          <Field label="Jenis kantong" error={fields?.kind}>
+          <Field label={messages.walletType} error={fields?.kind}>
             <select name="kind" defaultValue={wallet?.kind ?? "bank"}>
               {Object.entries(walletLabels).map(([key, label]) => (
                 <option key={key} value={key}>
@@ -295,15 +297,17 @@ function WalletForm({
         </div>
         {wallet ? (
           <p className="form-note">
-            Saldo awal tercatat {formatMoney(wallet.openingBalance)}.
+            {formatMessage(messages.openingBalanceRecorded, {
+              amount: formatMoney(wallet.openingBalance),
+            })}
           </p>
         ) : (
           <div className="form-grid">
             <Field
-              label="Saldo awal"
+              label={messages.openingBalance}
               error={fields?.openingBalance}
-              prefix="Rp"
-              help="Rupiah utuh tanpa pemisah."
+              prefix={messages.currencyLabel}
+              help={messages.enterWholeRupiahWithoutSeparators}
             >
               <input
                 name="openingBalance"
@@ -315,7 +319,7 @@ function WalletForm({
               />
             </Field>
             <Field
-              label="Waktu saldo awal"
+              label={messages.openingBalanceDateAndTime}
               error={fields?.openedAt}
               help={timezone}
             >
@@ -330,12 +334,12 @@ function WalletForm({
           </div>
         )}
         <details className="form-options">
-          <summary>Target, tampilan, dan catatan</summary>
+          <summary>{messages.goalAppearanceAndNotes}</summary>
           <div className="form-fields">
             <Field
-              label="Target saldo (opsional)"
+              label={messages.balanceGoalOptional}
               error={fields?.targetBalance}
-              prefix="Rp"
+              prefix={messages.currencyLabel}
             >
               <input
                 name="targetBalance"
@@ -352,12 +356,12 @@ function WalletForm({
               error={fields?.icon ?? fields?.color}
             />
             <div className="field">
-              <label htmlFor={logoField}>Logo kantong (opsional)</label>
+              <label htmlFor={logoField}>{messages.walletLogoOptional}</label>
               <div className="wallet-logo-controls">
                 <span className="item-icon wallet-icon">
                   <WalletLogoImage
                     src={visibleLogo}
-                    alt="Pratinjau logo kantong"
+                    alt={messages.walletLogoPreview}
                     fallback={<ImageIcon size={22} aria-hidden="true" />}
                   />
                 </span>
@@ -397,7 +401,7 @@ function WalletForm({
                 />
               </div>
               <small id={logoField + "-help"}>
-                PNG, JPEG, atau WebP, maksimal 2 MiB.
+                {messages.pngJpegOrWebpMaximum}
               </small>
               {logoFieldError && (
                 <small
@@ -416,7 +420,7 @@ function WalletForm({
                       className="button secondary"
                       onClick={() => resetLogoChoice(true)}
                     >
-                      Hapus logo
+                      {messages.removeLogo}
                     </button>
                   )}
                   {(logo !== undefined || logoError) && (
@@ -425,13 +429,13 @@ function WalletForm({
                       className="button secondary"
                       onClick={() => resetLogoChoice(false)}
                     >
-                      Batalkan perubahan logo
+                      {messages.undoLogoChange}
                     </button>
                   )}
                 </div>
               )}
             </div>
-            <Field label="Catatan (opsional)" error={fields?.note}>
+            <Field label={messages.noteOptional} error={fields?.note}>
               <textarea
                 name="note"
                 maxLength={1000}
@@ -446,7 +450,7 @@ function WalletForm({
         pending={pending}
         cancel={cancel}
         blocked={!!logoError}
-        label={wallet ? "Simpan perubahan" : "Buat kantong"}
+        label={wallet ? messages.saveChanges : messages.createWallet}
       />
     </form>
   );
@@ -460,25 +464,27 @@ export function CategoryButton({
   initialKind?: CategoryView["kind"];
 }) {
   const { modal, form } = useFinanceDialog(
-    category ? "Perubahan kategori disimpan." : "Kategori berhasil dibuat.",
+    category ? messages.categoryChangesSaved : messages.categoryCreated,
     category ? "category-" + category.kind : undefined,
   );
   return (
     <Modal
       {...modal}
-      title={category ? "Ubah kategori" : "Tambah kategori"}
+      title={category ? messages.editCategory : messages.addCategory}
       trigger={
         category ? (
           <button
             className="icon-button"
             type="button"
-            aria-label={`Ubah kategori ${category.name}`}
+            aria-label={formatMessage(messages.editNamedCategory, {
+              name: category.name,
+            })}
           >
             <Pencil size={17} aria-hidden="true" />
           </button>
         ) : (
           <button className="button secondary" type="button">
-            <Plus size={17} aria-hidden="true" /> Tambah kategori
+            <Plus size={17} aria-hidden="true" /> {messages.addCategory}
             <span className="sr-only">
               {" "}
               {kindLabels[initialKind].toLowerCase()}
@@ -530,32 +536,28 @@ function CategoryForm({
     >
       <FormResult value={result} pending={pending} />
       <fieldset className="form-fields" disabled={pending}>
-        <Field label="Nama kategori" error={fields?.name}>
+        <Field label={messages.categoryName} error={fields?.name}>
           <input
             name="name"
             required
             maxLength={80}
             defaultValue={category?.name}
             autoComplete="off"
-            placeholder="Contoh Pendidikan"
+            placeholder={messages.eGEducation}
           />
         </Field>
         <Field
-          label="Jenis kategori"
+          label={messages.categoryType}
           error={fields?.kind}
-          help={
-            category
-              ? "Perubahan jenis tersedia sebelum kategori dipakai dalam transaksi."
-              : undefined
-          }
+          help={category ? messages.youCanChangeTheType : undefined}
         >
           <select name="kind" defaultValue={category?.kind ?? initialKind}>
-            <option value="expense">Pengeluaran</option>
-            <option value="income">Pemasukan</option>
+            <option value="expense">{messages.expenseType}</option>
+            <option value="income">{messages.income}</option>
           </select>
         </Field>
         <details className="form-options">
-          <summary>Ikon dan warna</summary>
+          <summary>{messages.iconAndColour}</summary>
           <AppearancePicker
             entity="category"
             initialIcon={category?.icon}
@@ -564,7 +566,11 @@ function CategoryForm({
           />
         </details>
       </fieldset>
-      <FormFooter pending={pending} cancel={cancel} label="Simpan kategori" />
+      <FormFooter
+        pending={pending}
+        cancel={cancel}
+        label={messages.saveCategory}
+      />
     </form>
   );
 }
@@ -592,18 +598,20 @@ export function TransactionButton({
   }) {
   const { modal, form } = useFinanceDialog(
     transaction
-      ? "Perubahan transaksi disimpan."
-      : "Transaksi berhasil dicatat.",
+      ? messages.transactionChangesSaved
+      : messages.transactionRecorded,
   );
   return (
     <Modal
       {...modal}
-      title={transaction ? "Ubah transaksi" : "Catat transaksi"}
+      title={
+        transaction ? messages.editTransaction : messages.recordTransaction
+      }
       returnFocus={returnFocus}
       trigger={
         trigger ?? (
           <button className="button primary" type="button">
-            <Plus size={18} aria-hidden="true" /> Catat transaksi
+            <Plus size={18} aria-hidden="true" /> {messages.recordTransaction}
           </button>
         )
       }
@@ -712,7 +720,7 @@ function TransactionForm({
       <FormResult value={result} pending={pending} />
       <fieldset className="form-fields" disabled={pending}>
         <fieldset className="kind-picker">
-          <legend>Jenis transaksi</legend>
+          <legend>{messages.transactionType}</legend>
           <div>
             {transactionKinds.map(({ key, icon: Icon }) => (
               <label key={key}>
@@ -734,11 +742,11 @@ function TransactionForm({
           <div className="form-note">
             <p>
               {transfer
-                ? "Transfer memerlukan dua kantong berbeda yang tersedia."
-                : "Transaksi memerlukan kantong yang tersedia."}
+                ? messages.aTransferRequiresTwoDifferent
+                : messages.aTransactionRequiresAnActive}
             </p>
             <Link className="text-link" href="/kantong">
-              Kelola kantong
+              {messages.manageWallets}
             </Link>
           </div>
         )}
@@ -746,19 +754,19 @@ function TransactionForm({
           <div className="form-note">
             <p>
               {transfer
-                ? "Pilih kategori pengeluaran untuk biaya transfer."
-                : "Tambahkan kategori aktif untuk jenis transaksi ini."}
+                ? messages.chooseAnExpenseCategoryFor
+                : messages.addAnActiveCategoryFor}
             </p>
             <Link className="text-link" href="/kategori">
-              Kelola kategori
+              {messages.manageCategories}
             </Link>
           </div>
         )}
         <Field
-          label="Nominal"
+          label={messages.amount}
           error={fields?.amount}
-          prefix="Rp"
-          help="Rupiah utuh tanpa titik atau koma."
+          prefix={messages.currencyLabel}
+          help={messages.enterWholeRupiahWithoutCommas}
         >
           <input
             name="amount"
@@ -772,7 +780,7 @@ function TransactionForm({
         </Field>
         <div className="form-grid">
           {kind !== "income" && (
-            <Field label="Kantong sumber" error={fields?.sourceId}>
+            <Field label={messages.sourceWallet} error={fields?.sourceId}>
               <select
                 name="sourceId"
                 required
@@ -785,19 +793,22 @@ function TransactionForm({
                 }}
               >
                 <option value="" disabled>
-                  Pilih kantong
+                  {messages.selectAWallet}
                 </option>
                 {available.map((wallet) => (
                   <option key={wallet.id} value={wallet.id}>
                     {wallet.name}
-                    {wallet.archivedAt ? " (arsip)" : ""}
+                    {wallet.archivedAt ? messages.archivedParenthetical : ""}
                   </option>
                 ))}
               </select>
             </Field>
           )}
           {kind !== "expense" && (
-            <Field label="Kantong tujuan" error={fields?.destinationId}>
+            <Field
+              label={messages.destinationWallet}
+              error={fields?.destinationId}
+            >
               <select
                 name="destinationId"
                 required
@@ -805,21 +816,21 @@ function TransactionForm({
                 onChange={(event) => setDestinationId(event.target.value)}
               >
                 <option value="" disabled>
-                  Pilih kantong
+                  {messages.selectAWallet}
                 </option>
                 {available
                   .filter((wallet) => !transfer || wallet.id !== sourceId)
                   .map((wallet) => (
                     <option key={wallet.id} value={wallet.id}>
                       {wallet.name}
-                      {wallet.archivedAt ? " (arsip)" : ""}
+                      {wallet.archivedAt ? messages.archivedParenthetical : ""}
                     </option>
                   ))}
               </select>
             </Field>
           )}
           {!transfer && (
-            <Field label="Kategori" error={fields?.categoryId}>
+            <Field label={messages.category} error={fields?.categoryId}>
               <select
                 key={kind}
                 name="categoryId"
@@ -831,12 +842,12 @@ function TransactionForm({
                 }
               >
                 <option value="" disabled>
-                  Pilih kategori
+                  {messages.selectCategory}
                 </option>
                 {categoryOptions.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
-                    {category.archivedAt ? " (arsip)" : ""}
+                    {category.archivedAt ? messages.archivedParenthetical : ""}
                   </option>
                 ))}
               </select>
@@ -844,7 +855,7 @@ function TransactionForm({
           )}
         </div>
         <Field
-          label="Tanggal & waktu"
+          label={messages.dateAndTime}
           help={timezone}
           error={fields?.occurredAt}
         >
@@ -862,10 +873,10 @@ function TransactionForm({
         {transfer && (
           <div className="form-grid">
             <Field
-              label="Biaya transfer (opsional)"
+              label={messages.transferFeeOptional}
               error={fields?.feeAmount}
-              prefix="Rp"
-              help="Biaya atau pajak mengurangi saldo kantong sumber."
+              prefix={messages.currencyLabel}
+              help={messages.feesOrTaxesReduceThe}
             >
               <input
                 name="feeAmount"
@@ -878,19 +889,21 @@ function TransactionForm({
               />
             </Field>
             {hasFee && (
-              <Field label="Kategori biaya" error={fields?.feeCategoryId}>
+              <Field label={messages.feeCategory} error={fields?.feeCategoryId}>
                 <select
                   name="feeCategoryId"
                   required
                   defaultValue={transaction?.feeCategoryId ?? ""}
                 >
                   <option value="" disabled>
-                    Pilih kategori pengeluaran
+                    {messages.selectAnExpenseCategory}
                   </option>
                   {feeCategories.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.name}
-                      {category.archivedAt ? " (arsip)" : ""}
+                      {category.archivedAt
+                        ? messages.archivedParenthetical
+                        : ""}
                     </option>
                   ))}
                 </select>
@@ -899,8 +912,8 @@ function TransactionForm({
           </div>
         )}
         <details className="form-options">
-          <summary>Catatan (opsional)</summary>
-          <Field label="Catatan transaksi" error={fields?.note}>
+          <summary>{messages.noteOptional}</summary>
+          <Field label={messages.transactionNote} error={fields?.note}>
             <textarea
               name="note"
               maxLength={1000}
@@ -914,7 +927,7 @@ function TransactionForm({
         pending={pending}
         cancel={cancel}
         blocked={missingWallets || missingCategories}
-        label={transaction ? "Simpan perubahan" : "Catat transaksi"}
+        label={transaction ? messages.saveChanges : messages.recordTransaction}
       />
     </form>
   );
@@ -932,10 +945,12 @@ export function ArchiveButton({
   focusId?: string;
 }) {
   const archived = !!item.archivedAt;
-  const label = archived ? "Pulihkan" : "Arsipkan";
-  const noun = entity === "wallet" ? "kantong" : "kategori";
+  const label = archived ? messages.restore : messages.archive;
+  const noun = (
+    entity === "wallet" ? messages.wallet : messages.category
+  ).toLowerCase();
   const { modal, form } = useFinanceDialog(
-    archived ? "Item dipulihkan." : "Item diarsipkan.",
+    archived ? messages.itemRestored : messages.itemArchived,
     focusId,
   );
   const Icon = archived ? RotateCcw : Archive;
@@ -945,9 +960,7 @@ export function ArchiveButton({
       confirmation
       title={`${label} ${noun}?`}
       description={
-        archived
-          ? "Item akan tersedia kembali untuk pencatatan baru."
-          : "Riwayat tetap tersimpan. Anda dapat memulihkan item dari arsip."
+        archived ? messages.youCanUseThisItem : messages.itsHistoryIsKeptYou
       }
       returnFocus={returnFocus}
       trigger={
@@ -991,17 +1004,20 @@ export function DeleteButton({
   returnFocus: RefObject<HTMLButtonElement | null>;
   focusId: string;
 }) {
-  const { modal, form } = useFinanceDialog("Transaksi dihapus.", focusId);
+  const { modal, form } = useFinanceDialog(
+    messages.transactionDeleted,
+    focusId,
+  );
   return (
     <Modal
       {...modal}
       confirmation
-      title="Hapus transaksi?"
-      description="Transaksi akan dikeluarkan dari riwayat. Saldo semua kantong terkait akan dihitung ulang."
+      title={messages.deleteTransaction}
+      description={messages.theTransactionWillBeRemoved}
       returnFocus={returnFocus}
       trigger={
         <button type="button" className="action-menu-item action-menu-danger">
-          <Trash2 size={17} aria-hidden="true" /> Hapus transaksi
+          <Trash2 size={17} aria-hidden="true" /> {messages.deleteTransaction2}
         </button>
       }
     >
@@ -1026,7 +1042,7 @@ export function DeleteButton({
           pending={form.pending}
           cancel={form.cancel}
           danger
-          label="Hapus transaksi"
+          label={messages.deleteTransaction2}
         />
       </form>
     </Modal>

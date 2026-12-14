@@ -1,5 +1,7 @@
 "use client";
 
+import { messages } from "../../lib/i18n";
+
 import { useId, useState } from "react";
 import { Ellipsis } from "lucide-react";
 import {
@@ -68,8 +70,12 @@ export function AppearancePicker({
       aria-invalid={error ? true : undefined}
       aria-describedby={error ? id : undefined}
     >
-      <legend>Ikon dan warna (opsional)</legend>
-      <div className="appearance-options" role="group" aria-label="Ikon">
+      <legend>{messages.iconAndColourOptional}</legend>
+      <div
+        className="appearance-options"
+        role="group"
+        aria-label={messages.icon}
+      >
         {icons.map((name, index) => (
           <button
             className="appearance-option"
@@ -88,7 +94,7 @@ export function AppearancePicker({
           className="appearance-option appearance-more"
           type="button"
           aria-label={
-            showAll ? "Tampilkan lebih sedikit ikon" : "Tampilkan ikon lainnya"
+            showAll ? messages.showFewerIcons : messages.showMoreIcons
           }
           aria-expanded={showAll}
           onClick={() => setShowAll(!showAll)}
@@ -96,7 +102,11 @@ export function AppearancePicker({
           <Ellipsis size={21} aria-hidden="true" />
         </button>
       </div>
-      <div className="appearance-colors" role="group" aria-label="Warna">
+      <div
+        className="appearance-colors"
+        role="group"
+        aria-label={messages.colour}
+      >
         {financeColors.map((name) => (
           <button
             className="color-option"
@@ -118,7 +128,7 @@ export function AppearancePicker({
               setColor("");
             }}
           >
-            Gunakan bawaan
+            {messages.useDefault}
           </button>
         )}
       </div>

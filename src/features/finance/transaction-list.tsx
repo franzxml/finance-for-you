@@ -1,3 +1,4 @@
+import { formatMessage, messages } from "../../lib/i18n";
 import {
   ArrowDownLeft,
   ArrowLeftRight,
@@ -41,11 +42,11 @@ export function TransactionList({
         <p>
           {hasActiveWallet
             ? filtered
-              ? "Tidak ada transaksi yang cocok dengan filter."
-              : "Belum ada transaksi pada periode ini."
+              ? messages.noTransactionsMatchTheFilters
+              : messages.thereAreNoTransactionsFor
             : data.wallets.length
-              ? "Pulihkan kantong untuk mulai mencatat transaksi baru."
-              : "Buat kantong untuk mulai mencatat transaksi."}
+              ? messages.restoreAWalletToRecord
+              : messages.createAWalletToStart}
         </p>
       </div>
     );
@@ -53,10 +54,10 @@ export function TransactionList({
   return (
     <>
       <div className="transaction-columns" aria-hidden="true">
-        <span>Transaksi</span>
-        <span>Kategori dan kantong</span>
-        <span>Tanggal</span>
-        <span>Nominal</span>
+        <span>{messages.transactions}</span>
+        <span>{messages.categoryAndWallet}</span>
+        <span>{messages.date}</span>
+        <span>{messages.amount}</span>
         <span />
       </div>
       <ul role="list" className="transaction-list">
@@ -100,24 +101,25 @@ export function TransactionList({
               <div className="transaction-route">
                 {category && category !== title && (
                   <strong>
-                    <span className="sr-only">Kategori </span>
+                    <span className="sr-only">{messages.category} </span>
                     {category}
                   </strong>
                 )}
                 <small>
-                  <span className="sr-only">Kantong </span>
+                  <span className="sr-only">{messages.wallet} </span>
                   {source ?? destination}
                   {kind === "transfer" && (
                     <>
                       {" "}
                       <span aria-hidden="true">→</span>
-                      <span className="sr-only">ke</span> {destination}
+                      <span className="sr-only">{messages.to}</span>{" "}
+                      {destination}
                     </>
                   )}
                 </small>
                 {feeAmount !== "0" && (
                   <small>
-                    Biaya {formatMoney(feeAmount)}
+                    {messages.fee} {formatMoney(feeAmount)}
                     {feeCategoryId &&
                       ` · ${categoryNames.get(feeCategoryId) ?? ""}`}
                   </small>
@@ -136,7 +138,11 @@ export function TransactionList({
                   wallets={data.wallets}
                   categories={data.categories}
                   timezone={data.timezone}
-                  label={`Tindakan untuk ${title.slice(0, 60)}, ${money}, ${date}`}
+                  label={formatMessage(messages.transactionActions, {
+                    title: title.slice(0, 60),
+                    amount: money,
+                    date: date,
+                  })}
                   focusId={focusId}
                 />
               </div>

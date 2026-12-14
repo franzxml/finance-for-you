@@ -11,6 +11,7 @@ import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { eq } from "drizzle-orm";
+import { formatMessage, messages } from "../../src/lib/i18n";
 import sharp from "sharp";
 import * as schema from "../../src/lib/db/schema";
 import {
@@ -276,7 +277,7 @@ describe("integritas keuangan PostgreSQL", () => {
   it("menolak saldo tidak mencukupi dan transfer yang sama tanpa menyimpan sebagian", async () => {
     await expect(
       saveTransaction(db, entry("transfer", "1001")),
-    ).rejects.toThrow("tidak mencukupi");
+    ).rejects.toThrow(/tidak mencukupi|insufficient funds/);
     await expect(
       saveTransaction(db, {
         ...entry("transfer", "1"),
@@ -295,7 +296,7 @@ describe("integritas keuangan PostgreSQL", () => {
     await saveTransaction(db, entry("expense", "1500", 6));
     await expect(
       saveTransaction(db, entry("expense", "1100", 4)),
-    ).rejects.toThrow("tidak mencukupi");
+    ).rejects.toThrow(/tidak mencukupi|insufficient funds/);
     expect(await balance(source.id)).toBe("500");
   });
   it("menolak hapus pemasukan yang dibutuhkan transaksi kemudian", async () => {
@@ -306,7 +307,7 @@ describe("integritas keuangan PostgreSQL", () => {
     await saveTransaction(db, entry("expense", "1500", 3));
     await expect(
       deleteTransaction(db, { id: tx.id, version: tx.version }),
-    ).rejects.toThrow("tidak mencukupi");
+    ).rejects.toThrow(/tidak mencukupi|insufficient funds/);
     expect(await balance(source.id)).toBe("500");
   });
   it("rollback edit transaksi ketika tanggal baru membuat saldo negatif", async () => {
@@ -322,7 +323,7 @@ describe("integritas keuangan PostgreSQL", () => {
         id: tx.id,
         version: tx.version,
       }),
-    ).rejects.toThrow("tidak mencukupi");
+    ).rejects.toThrow(/tidak mencukupi|insufficient funds/);
     expect(
       (
         await db
@@ -350,25 +351,27 @@ describe("integritas keuangan PostgreSQL", () => {
     });
     await expect(
       deleteTransaction(db, { id: tx.id, version: tx.version }),
-    ).rejects.toThrow("sudah berubah");
+    ).rejects.toThrow(messages.thisRecordHasChangedReload);
     expect(await balance(source.id)).toBe("800");
   });
   it("menolak kategori salah jenis serta tanggal sebelum saldo awal dan masa depan", async () => {
     await expect(
       saveTransaction(db, { ...entry("expense", "100"), categoryId: income }),
-    ).rejects.toThrow("Kategori");
+    ).rejects.toThrow(messages.theCategoryDoesNotMatch);
     await expect(
       saveTransaction(db, {
         ...entry("expense", "100"),
         occurredAt: "2025-12-31T10:00",
       }),
-    ).rejects.toThrow("saldo awal");
+    ).rejects.toThrow(
+      formatMessage(messages.beforeOpeningBalance, { wallet: source.name }),
+    );
     await expect(
       saveTransaction(db, {
         ...entry("expense", "100"),
         occurredAt: "2099-01-01T10:00",
       }),
-    ).rejects.toThrow("masa depan");
+    ).rejects.toThrow(messages.theDateCannotBeIn);
   });
   it("menjaga saldo awal tetap dan mendukung arsip serta pemulihan", async () => {
     await editWallet(db, {
@@ -382,7 +385,7 @@ describe("integritas keuangan PostgreSQL", () => {
     expect(await balance(source.id)).toBe("1000");
     await archiveWallet(db, { id: source.id, version: 2 }, true);
     await expect(saveTransaction(db, entry("expense", "10"))).rejects.toThrow(
-      "arsip",
+      messages.restoreTheArchivedWalletBefore,
     );
     await archiveWallet(db, { id: source.id, version: 3 }, false);
     await saveTransaction(db, entry("expense", "10"));
@@ -396,11 +399,11 @@ describe("integritas keuangan PostgreSQL", () => {
         { name: "Makanan", kind: "income" },
         { id: expense, version: 1 },
       ),
-    ).rejects.toThrow("pernah digunakan");
+    ).rejects.toThrow(messages.theTypeOfACategory);
     await archiveCategory(db, { id: expense, version: 1 }, true);
     await expect(
       saveTransaction(db, entry("expense", "100", 4)),
-    ).rejects.toThrow("aktif");
+    ).rejects.toThrow(messages.selectAnActiveCategory);
     await updateTimezone(db, "Asia/Makassar");
     expect((await db.select().from(schema.settings))[0].timezone).toBe(
       "Asia/Makassar",
@@ -524,7 +527,7 @@ describe("integritas keuangan PostgreSQL", () => {
     ).resolves.toBe(wallet.logoWebp);
     await expect(
       editWallet(db, { ...identity, version: 1, logo: null }),
-    ).rejects.toThrow(/Data sudah berubah/);
+    ).rejects.toThrow(messages.thisRecordHasChangedReload);
 
     await editWallet(db, { ...identity, version: 2, logo: replacement });
     expect((await loadLogo(2)).status).toBe(404);
@@ -724,7 +727,7 @@ describe("integritas keuangan PostgreSQL", () => {
         id: transfer.id,
         version: transfer.version,
       }),
-    ).rejects.toThrow("tidak mencukupi");
+    ).rejects.toThrow(/tidak mencukupi|insufficient funds/);
     expect(await balance(source.id)).toBe("700");
     expect(await balance(target.id)).toBe("100");
     expect(await balance(third.id)).toBe("0");

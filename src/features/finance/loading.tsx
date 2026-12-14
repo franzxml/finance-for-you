@@ -1,3 +1,4 @@
+import { formatMessage, messages } from "../../lib/i18n";
 import type { Section } from "./screen";
 
 function Bar({ className = "" }: { className?: string }) {
@@ -15,7 +16,9 @@ export function ChartLoading({ kind }: { kind: "flow" | "distribution" }) {
       role="status"
     >
       <span className="sr-only">
-        {kind === "flow" ? "Memuat grafik arus kas" : "Memuat sebaran saldo"}
+        {kind === "flow"
+          ? messages.loadingCashFlowChart
+          : messages.loadingBalanceBreakdown}
       </span>
       <Bar />
     </div>
@@ -38,16 +41,18 @@ function Rows({ length }: { length: number }) {
 
 const labels: Record<Section, string> = {
   dashboard: "Dashboard",
-  kantong: "Kantong",
-  transaksi: "Transaksi",
-  kategori: "Kategori",
+  kantong: messages.wallets,
+  transaksi: messages.transactions,
+  kategori: messages.categories,
 };
 
 export function FinanceLoading({ section }: { section: Section }) {
   const dashboard = section === "dashboard";
   return (
     <div className="loading-page" role="status">
-      <span className="sr-only">Memuat {labels[section]}…</span>
+      <span className="sr-only">
+        {formatMessage(messages.loadingPage, { page: labels[section] })}
+      </span>
       <div className="loading-layout" aria-hidden="true">
         <div className="page-heading">
           <Bar className="skeleton-page-title" />

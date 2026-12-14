@@ -1,14 +1,16 @@
 "use client";
 
+import { messages } from "../lib/i18n";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Tags, Wallet, ArrowLeftRight } from "lucide-react";
 
 const nav = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/kantong", label: "Kantong", icon: Wallet },
-  { href: "/transaksi", label: "Transaksi", icon: ArrowLeftRight },
-  { href: "/kategori", label: "Kategori", icon: Tags },
+  { href: "/kantong", label: messages.wallets, icon: Wallet },
+  { href: "/transaksi", label: messages.transactions, icon: ArrowLeftRight },
+  { href: "/kategori", label: messages.categories, icon: Tags },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -16,7 +18,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-shell">
       <a href="#main" className="skip-link">
-        Lewati navigasi
+        {messages.skipNavigation}
       </a>
       <aside className="sidebar">
         <Link
@@ -26,7 +28,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         >
           <span>Finance for You</span>
         </Link>
-        <nav aria-label="Navigasi utama">
+        <nav aria-label={messages.mainNavigation}>
           {nav.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}

@@ -1,12 +1,13 @@
+import { messages } from "../../lib/i18n";
 export const walletLabels = {
-  cash: "Tunai",
-  bank: "Rekening bank",
+  cash: messages.cash2,
+  bank: messages.bankAccount,
   ewallet: "E-wallet",
-  savings: "Tabungan",
-  other: "Lainnya",
+  savings: messages.savings,
+  other: messages.other,
 };
 export const kindLabels = {
-  income: "Pemasukan",
-  expense: "Pengeluaran",
+  income: messages.income,
+  expense: messages.expenses,
   transfer: "Transfer",
 };

@@ -1,3 +1,4 @@
+import { locale, messages } from "../../lib/i18n";
 import "server-only";
 import { and, asc, desc, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -31,10 +32,7 @@ export async function readSnapshot(params: SearchParams): Promise<Snapshot> {
     ]),
   );
   const parsed = filters.safeParse(scalar);
-  if (!parsed.success)
-    throw new Error(
-      "Filter tidak valid. Hapus filter pada alamat halaman lalu coba kembali.",
-    );
+  if (!parsed.success) throw new Error(messages.invalidFiltersClearTheFilters);
   const f = parsed.data;
   return getDb().transaction(
     async (db) => {
@@ -42,10 +40,7 @@ export async function readSnapshot(params: SearchParams): Promise<Snapshot> {
         .select()
         .from(settings)
         .where(eq(settings.id, 1));
-      if (!config)
-        throw new Error(
-          "Database belum disiapkan. Jalankan npm run db:migrate.",
-        );
+      if (!config) throw new Error(messages.theDatabaseIsNotReady);
       const range = periodRange(
         f.period,
         f.anchor,
@@ -167,7 +162,7 @@ export async function readSnapshot(params: SearchParams): Promise<Snapshot> {
         const label =
           range.bucket === "hour"
             ? `${hour}:00`
-            : new Intl.DateTimeFormat("id-ID", {
+            : new Intl.DateTimeFormat(locale, {
                 timeZone: "UTC",
                 ...(range.bucket === "month"
                   ? { month: "short", year: "2-digit" }
@@ -248,7 +243,7 @@ export async function readFinanceExport() {
         .select()
         .from(settings)
         .where(eq(settings.id, 1));
-      if (!config) throw new Error("Pengaturan database belum tersedia.");
+      if (!config) throw new Error(messages.databaseSettingsAreUnavailable);
       const walletRows = await db
         .select()
         .from(wallets)

@@ -1,5 +1,7 @@
 "use client";
 
+import { messages } from "../lib/i18n";
+
 import {
   createContext,
   useCallback,
@@ -47,7 +49,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <button
             className="icon-button"
             type="button"
-            aria-label="Tutup pemberitahuan"
+            aria-label={messages.dismissNotification}
             onClick={() => setNotice(null)}
           >
             <X size={18} aria-hidden="true" />

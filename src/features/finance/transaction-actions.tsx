@@ -1,5 +1,7 @@
 "use client";
 
+import { messages } from "../../lib/i18n";
+
 import { useRef } from "react";
 import { Ellipsis, Pencil } from "lucide-react";
 import { ActionMenu } from "../../components/action-menu";
@@ -37,7 +39,7 @@ export function TransactionActions({
         returnFocus={trigger}
         trigger={
           <button className="action-menu-item" type="button">
-            <Pencil size={17} aria-hidden="true" /> Ubah transaksi
+            <Pencil size={17} aria-hidden="true" /> {messages.editTransaction}
           </button>
         }
       />

@@ -1,3 +1,4 @@
+import { messages } from "../i18n";
 import "server-only";
 import { Pool } from "pg";
 import { attachDatabasePool } from "@vercel/functions";
@@ -8,9 +9,7 @@ import { connectionOptions } from "./config";
 const state = globalThis as unknown as { moraPool?: Pool };
 export function getDb() {
   if (!process.env.DATABASE_URL)
-    throw new Error(
-      "DATABASE_URL belum diatur. Isi .env.local dengan koneksi Neon lalu jalankan npm run db:migrate.",
-    );
+    throw new Error(messages.databaseUrlIsMissingSet);
   if (!state.moraPool) {
     state.moraPool = new Pool({
       ...connectionOptions(process.env.DATABASE_URL),
@@ -18,9 +17,7 @@ export function getDb() {
     });
     if (process.env.VERCEL === "1") attachDatabasePool(state.moraPool);
     state.moraPool.on("error", () => {
-      console.error(
-        "Koneksi database idle terputus; koneksi baru akan digunakan untuk permintaan berikutnya.",
-      );
+      console.error(messages.anIdleDatabaseConnectionWas);
     });
   }
   return drizzle(state.moraPool, { schema });

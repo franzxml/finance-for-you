@@ -1,3 +1,4 @@
+import { formatMessage, messages } from "../i18n";
 import { z } from "zod";
 import type { PoolConfig } from "pg";
 
@@ -7,7 +8,7 @@ export function parseDatabaseUrl(value: unknown, label = "DATABASE_URL") {
   const input = z.string().trim().min(1).safeParse(value);
   if (!input.success)
     throw new Error(
-      `${label} belum diatur. Isi konfigurasi database di .env.local.`,
+      formatMessage(messages.missingDatabaseSetting, { label: label }),
     );
   let url: URL;
   try {
@@ -25,14 +26,16 @@ export function parseDatabaseUrl(value: unknown, label = "DATABASE_URL") {
     )
       throw new Error();
   } catch {
-    throw new Error(`${label} harus berupa URL PostgreSQL yang valid.`);
+    throw new Error(
+      formatMessage(messages.invalidDatabaseUrl, { label: label }),
+    );
   }
   const host = url.searchParams.get("host") ?? url.hostname;
   const neon =
     /(?:^|\.)neon\.tech$/i.test(host) ||
     /(?:^|\.)neon\.tech$/i.test(url.hostname);
   if (neon && url.searchParams.get("sslmode") !== "verify-full")
-    throw new Error(`${label} Neon wajib memakai sslmode=verify-full.`);
+    throw new Error(formatMessage(messages.requiredNeonTls, { label: label }));
   return {
     connectionString: input.data,
     database: decodeURIComponent(url.pathname.slice(1)),
@@ -64,9 +67,7 @@ export function migrationUrl(env: Environment = process.env) {
     explicit ? "DATABASE_URL_UNPOOLED" : "DATABASE_URL",
   );
   if (parsed.pooled)
-    throw new Error(
-      "Migrasi memerlukan DATABASE_URL_UNPOOLED dengan endpoint langsung, tanpa -pooler.",
-    );
+    throw new Error(messages.migrationsRequireDatabaseUrlUnpooled);
   if (explicit && env.DATABASE_URL) {
     const runtime = parseDatabaseUrl(env.DATABASE_URL);
     if (
@@ -74,9 +75,7 @@ export function migrationUrl(env: Environment = process.env) {
       parsed.host !== runtime.host ||
       parsed.port !== runtime.port
     )
-      throw new Error(
-        "DATABASE_URL_UNPOOLED harus menunjuk database dan endpoint yang sama dengan DATABASE_URL.",
-      );
+      throw new Error(messages.databaseUrlUnpooledMustPoint);
   }
   return parsed.connectionString;
 }
@@ -88,9 +87,7 @@ export function testDatabaseName(value: unknown, operationalUrl?: string) {
     (operationalUrl &&
       test.database === parseDatabaseUrl(operationalUrl).database)
   )
-    throw new Error(
-      "Pengujian ditolak: gunakan database finance_for_you_test_… yang terpisah dari DATABASE_URL.",
-    );
+    throw new Error(messages.testsRefusedUseAFinance);
   return test.database;
 }
 
@@ -103,7 +100,5 @@ export async function assertTestDatabase(
     !/^finance_for_you_test_[a-z0-9_]+$/.test(expected) ||
     result.rows[0]?.database !== expected
   )
-    throw new Error(
-      "Pengujian ditolak: identitas database aktual tidak cocok dengan database uji.",
-    );
+    throw new Error(messages.testsRefusedTheConnectedDatabase);
 }

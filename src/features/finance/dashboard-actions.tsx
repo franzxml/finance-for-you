@@ -1,5 +1,7 @@
 "use client";
 
+import { messages } from "../../lib/i18n";
+
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Download, RotateCcw } from "lucide-react";
@@ -17,7 +19,7 @@ export function ExportButton({ inMenu = false }: { inMenu?: boolean }) {
     setPending(true);
     try {
       const response = await fetch("/api/ekspor", { cache: "no-store" });
-      if (!response.ok) throw new Error("Ekspor data gagal.");
+      if (!response.ok) throw new Error(messages.dataExportFailed);
       const filename = response.headers
         .get("Content-Disposition")
         ?.match(/filename="(finance-for-you-\d{4}-\d{2}-\d{2}\.json)"/)?.[1];
@@ -27,9 +29,9 @@ export function ExportButton({ inMenu = false }: { inMenu?: boolean }) {
       link.download = filename ?? "finance-for-you.json";
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      notify("Unduhan data JSON dimulai.");
+      notify(messages.jsonDownloadStarted);
     } catch {
-      notify("Ekspor data gagal. Coba lagi.", false);
+      notify(messages.dataExportFailedTryAgain, false);
     } finally {
       working.current = false;
       setPending(false);
@@ -45,10 +47,10 @@ export function ExportButton({ inMenu = false }: { inMenu?: boolean }) {
     >
       <Download size={17} aria-hidden="true" />
       {pending
-        ? "Menyiapkan ekspor…"
+        ? messages.preparingExport
         : inMenu
-          ? "Ekspor data"
-          : "Unduh salinan JSON"}
+          ? messages.exportData
+          : messages.downloadAJsonCopy}
     </button>
   );
 }
@@ -56,17 +58,17 @@ export function ExportButton({ inMenu = false }: { inMenu?: boolean }) {
 export function DashboardActions() {
   return (
     <ActionMenu
-      label="Aksi"
+      label={messages.actions}
       buttonClass="button secondary"
       trigger={
         <>
-          Aksi <ChevronDown size={16} aria-hidden="true" />
+          {messages.actions} <ChevronDown size={16} aria-hidden="true" />
         </>
       }
     >
       <ExportButton inMenu />
       <Link className="action-menu-item action-menu-danger" href="/reset">
-        <RotateCcw size={17} aria-hidden="true" /> Reset data keuangan
+        <RotateCcw size={17} aria-hidden="true" /> {messages.resetFinancialData}
       </Link>
     </ActionMenu>
   );

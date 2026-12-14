@@ -1,8 +1,27 @@
+import { formatMessage, messages } from "../src/lib/i18n";
 import { config } from "dotenv";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { TLSSocket } from "node:tls";
 import { connectionOptions, parseDatabaseUrl } from "../src/lib/db/config";
 import { readMigrationFiles } from "drizzle-orm/migrator";
+import { publicMigrations, publicMigrationsEnabled } from "./public-migrations";
+
+async function checkMigrations(
+  client: PoolClient,
+  config: { migrationsFolder: string; migrationsTable: string },
+) {
+  const { rows } = await client.query<{ hash: string }>(
+    `SELECT hash FROM drizzle.${config.migrationsTable} ORDER BY id`,
+  );
+  const expected = readMigrationFiles(config);
+  if (
+    rows.length !== expected.length ||
+    expected.some((migration, index) => migration.hash !== rows[index].hash)
+  ) {
+    throw new Error();
+  }
+  return rows.length;
+}
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
@@ -22,17 +41,12 @@ try {
     const stream = client.connection.stream;
     if (target.neon && (!(stream instanceof TLSSocket) || !stream.authorized))
       throw new Error();
-    const { rows: migrations } = await client.query<{ hash: string }>(
-      "SELECT hash FROM drizzle.__drizzle_migrations ORDER BY id",
-    );
-    const expected = readMigrationFiles({ migrationsFolder: "drizzle" });
-    if (
-      migrations.length !== expected.length ||
-      expected.some(
-        (migration, index) => migration.hash !== migrations[index].hash,
-      )
-    )
-      throw new Error();
+    let migrations = await checkMigrations(client, {
+      migrationsFolder: "drizzle",
+      migrationsTable: "__drizzle_migrations",
+    });
+    if (publicMigrationsEnabled)
+      migrations += await checkMigrations(client, publicMigrations);
     await client.query("SELECT id FROM wallets LIMIT 0");
     const {
       rows: [state],
@@ -44,15 +58,18 @@ try {
     if (state.settings !== 1) throw new Error();
     await client.query("COMMIT");
     console.log(
-      `Koneksi ${target.neon ? "Neon" : "PostgreSQL"} ${target.pooled ? "pooled" : "direct"} berhasil; database cocok, ${migrations.length} migrasi cocok, tabel dan pengaturan siap${target.neon ? "; TLS terverifikasi" : ""}.`,
+      formatMessage(messages.databaseReady, {
+        provider: target.neon ? "Neon" : "PostgreSQL",
+        connection: target.pooled ? "pooled" : "direct",
+        count: migrations,
+        tls: target.neon ? messages.tlsVerified : "",
+      }),
     );
   } finally {
     client.release();
   }
 } catch {
-  console.error(
-    "Pemeriksaan database gagal. Periksa URL, TLS, akses jaringan, serta jalankan npm run db:migrate; kredensial tidak ditampilkan.",
-  );
+  console.error(messages.databaseCheckFailedCheckThe);
   process.exitCode = 1;
 } finally {
   await pool?.end();

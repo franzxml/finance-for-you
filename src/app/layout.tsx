@@ -1,3 +1,4 @@
+import { language, messages } from "../lib/i18n";
 import type { Metadata } from "next";
 import { Providers } from "../components/providers";
 import { Shell } from "../components/shell";
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
     default: "Dashboard · Finance for You",
     template: "%s · Finance for You",
   },
-  description: "Aplikasi pencatatan kantong, transaksi, dan arus kas pribadi.",
+  description: messages.trackYourWalletsTransactionsAnd,
   robots: { index: false, follow: false },
 };
 
@@ -18,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id">
+    <html lang={language}>
       <body>
         <Providers>
           <Shell>{children}</Shell>

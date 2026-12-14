@@ -1,4 +1,6 @@
 "use client";
+
+import { formatMessage, locale, messages } from "../../lib/i18n";
 import {
   Area,
   AreaChart,
@@ -22,7 +24,7 @@ const distributionColors = [
   "var(--chart-teal)",
 ];
 const compact = (v: number) =>
-  new Intl.NumberFormat("id-ID", {
+  new Intl.NumberFormat(locale, {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(v);
@@ -36,7 +38,7 @@ export function FlowChart({ points }: { points: TrendPoint[] }) {
     <div
       className="flow-chart"
       role="img"
-      aria-label="Tren pemasukan dan pengeluaran selama periode terpilih"
+      aria-label={messages.incomeAndExpenseTrendsFor}
     >
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <AreaChart
@@ -100,8 +102,8 @@ export function FlowChart({ points }: { points: TrendPoint[] }) {
                       <span key={item.dataKey as string}>
                         <i style={{ background: item.color }} />
                         {item.dataKey === "pemasukan"
-                          ? "Pemasukan"
-                          : "Pengeluaran"}
+                          ? messages.income
+                          : messages.expenses}
                         <b>
                           {formatMoney(
                             item.dataKey === "pemasukan"
@@ -157,7 +159,7 @@ export function DistributionChart({
   if (sorted.length > 4)
     groups.push({
       id: "other",
-      name: "Kantong lainnya",
+      name: messages.otherWallets,
       amount: sorted
         .slice(4)
         .reduce((s, w) => s + BigInt(w.balance), 0n)
@@ -169,7 +171,9 @@ export function DistributionChart({
       <div
         className="donut-wrap"
         role="img"
-        aria-label={`Distribusi saldo pada ${sorted.length} kantong`}
+        aria-label={formatMessage(messages.balanceBreakdownWalletCount, {
+          count: sorted.length,
+        })}
       >
         {rows.length ? (
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
@@ -209,14 +213,19 @@ export function DistributionChart({
           <div className="empty-donut" />
         )}
         <div className="donut-center">
-          <span>Tersebar di</span>
+          <span>{messages.distributedAcross}</span>
           <strong>{sorted.length}</strong>
-          <span>kantong</span>
+          <span>
+            {(sorted.length === 1
+              ? messages.wallet
+              : messages.wallets
+            ).toLowerCase()}
+          </span>
         </div>
       </div>
       <ul
         role="list"
-        aria-label="Rincian sebaran saldo"
+        aria-label={messages.balanceBreakdown}
         className="distribution-legend"
       >
         {groups.map((row, i) => (
@@ -229,7 +238,7 @@ export function DistributionChart({
               {row.name}
             </span>
             <strong>
-              {percent(row.amount, total).toLocaleString("id-ID", {
+              {percent(row.amount, total).toLocaleString(locale, {
                 maximumFractionDigits: 1,
               })}
               %

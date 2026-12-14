@@ -1,3 +1,4 @@
+import { messages } from "../../lib/i18n";
 import {
   Banknote,
   BriefcaseBusiness,
@@ -21,34 +22,34 @@ import type { FinanceColor, FinanceIcon } from "./appearance";
 import type { CategoryView, WalletView } from "./types";
 
 export const iconOptions = {
-  home: { icon: House, label: "Rumah" },
-  education: { icon: GraduationCap, label: "Pendidikan" },
-  plane: { icon: Plane, label: "Pesawat" },
+  home: { icon: House, label: messages.home },
+  education: { icon: GraduationCap, label: messages.education },
+  plane: { icon: Plane, label: messages.plane },
   laptop: { icon: Laptop, label: "Laptop" },
-  heart: { icon: Heart, label: "Hati" },
-  shopping: { icon: ShoppingBag, label: "Tas belanja" },
-  car: { icon: CarFront, label: "Mobil" },
-  cart: { icon: ShoppingCart, label: "Keranjang belanja" },
-  food: { icon: Utensils, label: "Makanan" },
-  briefcase: { icon: BriefcaseBusiness, label: "Pekerjaan" },
-  coins: { icon: Database, label: "Koin" },
-  wallet: { icon: Wallet, label: "Dompet" },
-  cash: { icon: Banknote, label: "Uang tunai" },
+  heart: { icon: Heart, label: messages.heart },
+  shopping: { icon: ShoppingBag, label: messages.shoppingBag },
+  car: { icon: CarFront, label: messages.car },
+  cart: { icon: ShoppingCart, label: messages.shoppingBasket },
+  food: { icon: Utensils, label: messages.food },
+  briefcase: { icon: BriefcaseBusiness, label: messages.work },
+  coins: { icon: Database, label: messages.coins },
+  wallet: { icon: Wallet, label: messages.walletIcon },
+  cash: { icon: Banknote, label: messages.cash },
   bank: { icon: Building2, label: "Bank" },
-  card: { icon: CreditCard, label: "Kartu" },
-  savings: { icon: PiggyBank, label: "Tabungan" },
+  card: { icon: CreditCard, label: messages.card },
+  savings: { icon: PiggyBank, label: messages.savings },
   tag: { icon: Tag, label: "Label" },
 } satisfies Record<FinanceIcon, { icon: typeof House; label: string }>;
 
 export const colorLabels: Record<FinanceColor, string> = {
-  green: "Hijau",
-  blue: "Biru",
-  purple: "Ungu",
-  pink: "Merah muda",
-  orange: "Jingga",
-  yellow: "Kuning",
-  teal: "Hijau kebiruan",
-  gray: "Abu-abu",
+  green: messages.green,
+  blue: messages.blue,
+  purple: messages.purple,
+  pink: messages.pink,
+  orange: messages.orange,
+  yellow: messages.yellow,
+  teal: messages.teal,
+  gray: messages.grey,
 };
 
 export const walletAppearance: Record<

@@ -1,5 +1,7 @@
 "use client";
 
+import { formatMessage, locale, messages } from "../../lib/i18n";
+
 import { useId, useState } from "react";
 import Form from "next/form";
 import Link from "next/link";
@@ -14,7 +16,7 @@ import { Field } from "../../components/field";
 import { periodLabels } from "../../lib/dates";
 import type { Snapshot } from "./types";
 
-const calendarFormat = new Intl.DateTimeFormat("id-ID", {
+const calendarFormat = new Intl.DateTimeFormat(locale, {
   dateStyle: "medium",
   timeZone: "UTC",
 });
@@ -54,27 +56,33 @@ export function Filters({
       {detailed && (
         <div className="search-controls">
           <div className="field">
-            <label htmlFor={searchId}>Cari transaksi</label>
+            <label htmlFor={searchId}>{messages.searchTransactions}</label>
             <span className="search-input">
               <Search size={18} aria-hidden="true" />
               <input
                 id={searchId}
                 type="search"
                 name="q"
-                placeholder="Catatan, kantong, kategori"
+                placeholder={messages.noteWalletOrCategory}
                 maxLength={200}
                 defaultValue={params.get("q") ?? ""}
               />
             </span>
           </div>
           <button className="button secondary" type="submit">
-            Cari
+            {messages.search}
           </button>
         </div>
       )}
       <div className="filter-tools">
         <details className="filter-disclosure">
-          <summary aria-label={detailed ? undefined : "Periode " + range}>
+          <summary
+            aria-label={
+              detailed
+                ? undefined
+                : formatMessage(messages.filterPeriodLabel, { period: range })
+            }
+          >
             {detailed ? (
               <SlidersHorizontal size={17} aria-hidden="true" />
             ) : (
@@ -83,7 +91,7 @@ export function Filters({
             <span>
               {detailed ? (
                 <>
-                  Filter
+                  {messages.filter}
                   {detailCount > 0 && (
                     <span className="filter-count"> {detailCount}</span>
                   )}
@@ -100,7 +108,7 @@ export function Filters({
           </summary>
           <div className="filter-body">
             <div className="filter-fields">
-              <Field label="Periode">
+              <Field label={messages.period}>
                 <select
                   name="period"
                   value={period}
@@ -117,7 +125,7 @@ export function Filters({
               </Field>
               {period === "custom" ? (
                 <>
-                  <Field label="Tanggal mulai">
+                  <Field label={messages.startDate}>
                     <input
                       name="start"
                       type="date"
@@ -125,7 +133,7 @@ export function Filters({
                       required
                     />
                   </Field>
-                  <Field label="Tanggal akhir">
+                  <Field label={messages.endDate}>
                     <input
                       name="end"
                       type="date"
@@ -135,7 +143,7 @@ export function Filters({
                   </Field>
                 </>
               ) : (
-                <Field label="Tanggal acuan">
+                <Field label={messages.referenceDate}>
                   <input
                     name="anchor"
                     type="date"
@@ -147,41 +155,45 @@ export function Filters({
             </div>
             {detailed && (
               <div className="filter-fields">
-                <Field label="Kantong">
+                <Field label={messages.wallet}>
                   <select
                     name="wallet"
                     defaultValue={params.get("wallet") ?? ""}
                   >
-                    <option value="">Semua kantong</option>
+                    <option value="">{messages.allWallets}</option>
                     {data.wallets.map((wallet) => (
                       <option key={wallet.id} value={wallet.id}>
                         {wallet.name}
-                        {wallet.archivedAt ? " (arsip)" : ""}
+                        {wallet.archivedAt
+                          ? messages.archivedParenthetical
+                          : ""}
                       </option>
                     ))}
                   </select>
                 </Field>
-                <Field label="Jenis transaksi">
+                <Field label={messages.transactionType}>
                   <select name="kind" defaultValue={params.get("kind") ?? ""}>
-                    <option value="">Semua jenis</option>
-                    <option value="income">Pemasukan</option>
-                    <option value="expense">Pengeluaran</option>
+                    <option value="">{messages.allTypes}</option>
+                    <option value="income">{messages.income}</option>
+                    <option value="expense">{messages.expenseType}</option>
                     <option value="transfer">Transfer</option>
                   </select>
                 </Field>
-                <Field label="Kategori">
+                <Field label={messages.category}>
                   <select
                     name="category"
                     defaultValue={params.get("category") ?? ""}
                   >
-                    <option value="">Semua kategori</option>
+                    <option value="">{messages.allCategories}</option>
                     {data.categories.map((category) => (
                       <option key={category.id} value={category.id}>
                         {category.name} ·{" "}
                         {category.kind === "income"
-                          ? "Pemasukan"
-                          : "Pengeluaran"}
-                        {category.archivedAt ? " (arsip)" : ""}
+                          ? messages.income
+                          : messages.expenses}
+                        {category.archivedAt
+                          ? messages.archivedParenthetical
+                          : ""}
                       </option>
                     ))}
                   </select>
@@ -189,41 +201,41 @@ export function Filters({
               </div>
             )}
             <button className="button primary" type="submit">
-              Terapkan filter
+              {messages.applyFilters}
             </button>
           </div>
         </details>
         {detailed && <span className="filter-range">{range}</span>}
         {applied && (
           <Link className="text-link" href={pathname}>
-            Bersihkan filter
+            {messages.clearFilters}
           </Link>
         )}
       </div>
       {detailed && detailCount > 0 && (
-        <ul className="applied-filters" aria-label="Filter aktif">
+        <ul className="applied-filters" aria-label={messages.activeFilters}>
           {params.get("wallet") && (
             <li>
-              Kantong:{" "}
+              {messages.walletFilterLabel}{" "}
               {data.wallets.find((wallet) => wallet.id === params.get("wallet"))
-                ?.name ?? "Tidak ditemukan"}
+                ?.name ?? messages.notFound}
             </li>
           )}
           {params.get("kind") && (
             <li>
               {params.get("kind") === "income"
-                ? "Pemasukan"
+                ? messages.income
                 : params.get("kind") === "expense"
-                  ? "Pengeluaran"
+                  ? messages.expenses
                   : "Transfer"}
             </li>
           )}
           {params.get("category") && (
             <li>
-              Kategori:{" "}
+              {messages.categoryFilterLabel}{" "}
               {data.categories.find(
                 (category) => category.id === params.get("category"),
-              )?.name ?? "Tidak ditemukan"}
+              )?.name ?? messages.notFound}
             </li>
           )}
         </ul>
@@ -242,20 +254,23 @@ export function Pagination({ count, page }: { count: number; page: number }) {
     return pathname + "?" + next;
   }
   return (
-    <nav aria-label="Halaman transaksi" className="pagination">
+    <nav aria-label={messages.transactionPages} className="pagination">
       <span>
-        {(page - 1) * 25 + 1}–{Math.min(page * 25, count)} dari {count}{" "}
-        transaksi
+        {formatMessage(messages.transactionPageRange, {
+          start: (page - 1) * 25 + 1,
+          end: Math.min(page * 25, count),
+          total: count,
+        })}
       </span>
       <div>
         {page > 1 && (
           <Link className="button secondary" href={link(page - 1)}>
-            Sebelumnya
+            {messages.previous}
           </Link>
         )}
         {page * 25 < count && (
           <Link className="button secondary" href={link(page + 1)}>
-            Berikutnya
+            {messages.next}
           </Link>
         )}
       </div>
